@@ -1,5 +1,9 @@
 import { useEffect, useState } from "react";
+import { renderSVG } from "uqr";
 import { bridge, inTauri, type Pairing } from "./bridge";
+
+/** Adresse de la télécommande sans le code : le QR seul ne suffit pas pour piloter. */
+const baseUrl = (url: string) => url.split("?")[0]!;
 
 /** Affiche le QR code et le code PIN pour relier le téléphone d'un choriste. */
 export function PairingDialog({ onClose }: { onClose(): void }) {
@@ -40,17 +44,27 @@ export function PairingDialog({ onClose }: { onClose(): void }) {
         </header>
         {pairing ? (
           <>
-            {/* SVG produit par le serveur local de la régie (crate qrcode), pas par un tiers. */}
-            <div className="qr" dangerouslySetInnerHTML={{ __html: pairing.qrSvg }} />
-            <ol className="steps">
-              {inTauri ? (
-                <li>Connectez le téléphone au même Wi-Fi que cet ordinateur.</li>
-              ) : (
-                <li>Le téléphone passe par Internet : Wi-Fi ou données mobiles, peu importe.</li>
-              )}
-              <li>Scannez le code avec l'appareil photo.</li>
+            <ol className="pair-steps">
               <li>
-                Ou ouvrez <code>{pairing.url.split("?")[0]}</code> et saisissez le code <strong className="pin">{pairing.pin}</strong>
+                <span className="step-n">1</span>
+                <div>
+                  <strong>Scannez ce code</strong> avec l'appareil photo du téléphone.
+                  <span className="muted">
+                    {inTauri ? " Le téléphone doit être sur le même Wi-Fi que cet ordinateur." : " Wi-Fi ou données mobiles, peu importe."}
+                  </span>
+                  {/* Le QR ne contient que l'adresse : le code d'accès se saisit à part. */}
+                  <div className="qr" dangerouslySetInnerHTML={{ __html: renderSVG(baseUrl(pairing.url), { border: 2 }) }} />
+                  <span className="muted">
+                    Ou ouvrez <code>{baseUrl(pairing.url)}</code>
+                  </span>
+                </div>
+              </li>
+              <li>
+                <span className="step-n">2</span>
+                <div>
+                  <strong>Entrez le code d'accès</strong> sur le téléphone :
+                  <div className="pin big">{pairing.pin}</div>
+                </div>
               </li>
             </ol>
             {pairing.remotes !== undefined && (

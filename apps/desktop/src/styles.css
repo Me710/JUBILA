@@ -169,3 +169,12 @@ body[data-view="projection"] { background: #000; cursor: none; }
 .paste-form input, .paste-form textarea { padding: 8px 10px; border-radius: 8px; border: 1px solid var(--line); background: var(--bg); color: var(--text); font: inherit; }
 .modal-actions { display: flex; justify-content: space-between; align-items: center; }
 .list .more { padding: 6px 10px; font-size: 12px; }
+
+/* Appairage en deux étapes : scanner, puis saisir le code d'accès */
+.pair-steps { list-style: none; margin: 16px 18px 8px; padding: 0; display: grid; gap: 18px; }
+.pair-steps > li { display: grid; grid-template-columns: 32px 1fr; gap: 12px; align-items: start; }
+.pair-steps .step-n { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 700; }
+.pair-steps .muted { color: var(--muted); display: block; margin-top: 4px; font-size: 13px; }
+.pair-steps .qr { margin: 12px 0 6px; width: 200px; height: 200px; }
+.pin.big { font-size: 34px; font-weight: 700; letter-spacing: .25em; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.remotes { margin: 0 18px 16px; }
