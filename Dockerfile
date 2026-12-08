@@ -1,4 +1,4 @@
-# Démo web de Jubila : régie en mode navigateur, télécommande PWA et relais
+# Site web de Jubila : page d'accueil (jubila.org), régie en mode navigateur (app.jubila.org), télécommande PWA et relais
 # WebSocket qui relie les téléphones à la régie par Internet.
 # La coque Tauri et le moteur Rust ne sont pas construits ici :
 # dans un navigateur, la régie bascule sur son moteur JavaScript de secours.
@@ -23,5 +23,6 @@ COPY deploy/start.sh /start.sh
 COPY --from=build /out/relay /relay
 COPY --from=build /app/apps/desktop/dist /srv
 COPY --from=build /app/apps/remote/dist /srv/remote
+COPY site /site
 ENV NODE_ENV=production RELAY_PORT=8787
 CMD ["/bin/sh", "/start.sh"]
