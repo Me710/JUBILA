@@ -66,6 +66,22 @@ export interface Credits {
   publicDomain?: boolean;
   /** Provenance du texte (recueil, édition), pour la vérification. */
   source?: string;
+  /** Licence de diffusion du texte dans le catalogue partagé. */
+  license?: CatalogLicense;
+}
+
+/** Licences acceptées dans le catalogue partagé de Jubila. */
+export const CATALOG_LICENSES = ["domaine-public", "cc-by", "cc-by-sa", "autorisation-ecrite"] as const;
+export type CatalogLicense = (typeof CATALOG_LICENSES)[number];
+
+/**
+ * Provenance d'un chant venu du catalogue en ligne. Absent pour un chant créé
+ * ou modifié par la paroisse : la synchronisation n'y touche alors jamais.
+ */
+export interface SongOrigin {
+  catalog: string;
+  /** Empreinte du fichier source, pour savoir si le catalogue a changé. */
+  hash: string;
 }
 
 export interface Song {
@@ -83,6 +99,7 @@ export interface Song {
   order: string[];
   /** Incrémenté à chaque modification ; sert à la synchronisation. */
   revision: number;
+  origin?: SongOrigin;
 }
 
 const KIND_LABELS_FR: Record<SectionKind, string> = {
