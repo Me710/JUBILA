@@ -1,4 +1,4 @@
-:root { --bg: #0f1115; --panel: #171a21; --line: #2a2f3a; --text: #eef0f4; --muted: #9aa3b2; --accent: #e7b45a; --live: #4cc38a; --danger: #e5484d; color-scheme: dark; }
+:root { --bg: #0d0c1d; --panel: #15142a; --line: #2b2947; --text: #f3efe6; --muted: #a9a4bd; --accent: #f0b65a; --live: #4cc38a; --danger: #e5484d; color-scheme: dark; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body, #root { height: 100%; margin: 0; }
 body { background: var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }

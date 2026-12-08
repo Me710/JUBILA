@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <linearGradient id="jb-bg" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#2B2457"/><stop offset="1" stop-color="#121027"/></linearGradient>
+    <linearGradient id="jb-au" x1="0" y1="0" x2="0.6" y2="1"><stop offset="0" stop-color="#FFE4A3"/><stop offset="1" stop-color="#E49A43"/></linearGradient>
+    <radialGradient id="jb-glow" cx="0.72" cy="0.24" r="0.5"><stop offset="0" stop-color="#E7A24A" stop-opacity=".45"/><stop offset="1" stop-color="#E7A24A" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#jb-bg)"/>
+  <rect width="64" height="64" rx="16" fill="url(#jb-glow)"/>
+  <path d="M38 17 V40 a10 10 0 0 1 -10 10" fill="none" stroke="url(#jb-au)" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="23.5" cy="45.5" r="7.5" fill="url(#jb-au)"/>
+  <path d="M47 7 C47.7 12 48.8 13.2 54 14 C48.8 14.8 47.7 16 47 21 C46.3 16 45.2 14.8 40 14 C45.2 13.2 46.3 12 47 7 Z" fill="#FFF1CC"/>
+</svg>

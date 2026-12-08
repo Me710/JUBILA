@@ -3,118 +3,195 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Jubila · Projection libre des chants de célébration</title>
-  <meta name="description" content="Jubila projette les paroles des chants pendant la messe. Le plan se prépare en cinq minutes, et le chœur fait défiler les paroles depuis un téléphone. Logiciel libre et gratuit, il fonctionne aussi hors ligne." />
-  <meta property="og:title" content="Jubila · Les paroles au bon moment" />
-  <meta property="og:description" content="Régie de projection libre pour les paroisses : plan de célébration, télécommande sur téléphone, fonctionnement hors ligne." />
+  <title>Jubila · Pour que toute l'assemblée chante avec joie</title>
+  <meta name="description" content="Jubila est une régie de projection des chants, libre et gratuite, née sur la tribune d'une paroisse. Le plan se prépare en quelques minutes et le chœur fait défiler les paroles depuis un téléphone, pour que chacun lève les yeux et chante." />
+  <meta property="og:title" content="Jubila · Jubilate Deo, omnis terra" />
+  <meta property="og:description" content="Une régie de projection libre, née en paroisse, pour célébrer avec plus de beauté et de joie." />
   <meta property="og:image" content="https://jubila.org/img/regie.webp" />
   <meta property="og:url" content="https://jubila.org/" />
-  <meta name="theme-color" content="#121419" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23e7b45a'/%3E%3Ctext x='16' y='23' font-size='20' text-anchor='middle' fill='%231a1306'%3E%E2%99%AA%3C/text%3E%3C/svg%3E" />
+  <meta name="theme-color" content="#0d0c1d" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="/fonts/inter.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
+  <div class="aurora" aria-hidden="true"></div>
+
   <header class="nav">
-    <a class="brand" href="/"><span class="mark" aria-hidden="true">♪</span>Jubila</a>
+    <a class="brand" href="/" aria-label="Jubila, accueil"><img src="/logo.svg" width="34" height="34" alt="" />Jubila</a>
     <nav aria-label="Sections">
+      <a href="#histoire">Notre histoire</a>
+      <a href="#nom">Le nom</a>
       <a href="#fonctions">Fonctions</a>
-      <a href="#dimanche">Un dimanche</a>
       <a href="#droits">Droits d'auteur</a>
-      <a href="https://github.com/Me710/JUBILA">Code source</a>
     </nav>
     <a class="btn small" href="https://app.jubila.org/">Ouvrir la régie</a>
   </header>
 
   <main>
+    <!-- Accueil -->
     <section class="hero">
-      <div class="hero-text">
-        <p class="eyebrow">Logiciel libre pour les paroisses</p>
-        <h1>Les paroles au bon moment, <em>sans quitter le chœur.</em></h1>
+      <div class="hero-text reveal">
+        <p class="eyebrow"><span class="spark" aria-hidden="true">✦</span> Jubilate Deo, omnis terra</p>
+        <h1>Que toute l'assemblée chante, <em>et chante avec joie.</em></h1>
         <p class="lede">
-          Jubila projette les chants de la messe sur grand écran. Le plan se prépare en cinq minutes,
-          et la personne qui chante fait défiler les paroles depuis son téléphone. Le logiciel est gratuit
-          et fonctionne aussi hors ligne. Il reprend vos fichiers OpenSong.
+          Jubila est une régie de projection des chants, libre et gratuite, née sur la tribune d'une paroisse.
+          Elle affiche les bonnes paroles au bon moment, pour que chacun puisse lever les yeux et chanter.
         </p>
         <div class="cta">
           <a class="btn" href="https://app.jubila.org/">Essayer dans le navigateur</a>
           <a class="btn ghost" href="https://github.com/Me710/JUBILA/releases/latest">Télécharger pour ordinateur</a>
         </div>
-        <p class="fine">Windows, macOS et Linux · licence GPL-3.0 · aucun compte à créer</p>
+        <p class="fine">Windows, macOS et Linux · fonctionne hors ligne · aucun compte à créer</p>
       </div>
-      <figure class="hero-shots">
+      <figure class="stage reveal">
+        <div class="glow" aria-hidden="true"></div>
         <img class="shot-desk" src="/img/regie.webp" width="1600" height="956"
-             alt="La régie Jubila : bibliothèque de chants, plan de célébration et diapositive en direct « Venite adoremus »." />
+             alt="La régie Jubila : bibliothèque, plan de célébration et diapositive en direct « Venite adoremus »." />
         <img class="shot-phone" src="/img/telephone.webp" width="560" height="953"
-             alt="La télécommande sur téléphone : diapositive en cours, refrain à suivre et gros bouton Suivant." />
+             alt="La télécommande sur téléphone, avec la diapositive en cours, le refrain à suivre et un grand bouton Suivant." />
       </figure>
     </section>
 
-    <section class="pillars" aria-label="En bref">
-      <div><strong>Gratuit et libre</strong><span>Code ouvert, sans abonnement ni publicité</span></div>
-      <div><strong>Hors ligne</strong><span>La messe ne dépend pas du Wi-Fi de l'église</span></div>
-      <div><strong>Compatible OpenSong</strong><span>Vos chants existants s'importent sans perte</span></div>
-      <div><strong>Respect des droits</strong><span>Crédits sur chaque diapositive, cote SECLI</span></div>
+    <!-- Psaume 100 -->
+    <section class="verse reveal" aria-label="Psaume 100">
+      <blockquote>
+        <p>« Poussez vers l'Éternel des cris de joie, vous tous, habitants de la terre&nbsp;! Servez l'Éternel avec joie, venez avec allégresse en sa présence&nbsp;! »</p>
+        <cite>Psaume 100, 1-2</cite>
+      </blockquote>
     </section>
 
+    <!-- Histoire -->
+    <section id="histoire" class="story">
+      <div class="story-head reveal">
+        <p class="eyebrow">Notre histoire</p>
+        <h2>Né d'un constat fait sur la tribune, <em>pas derrière un bureau.</em></h2>
+      </div>
+      <div class="story-body reveal">
+        <p>
+          Jubila est né de plusieurs années de bénévolat en paroisse. D'une messe à l'autre revenaient les mêmes petites
+          difficultés : la diapositive qui arrive un couplet trop tard, le chant changé à la dernière minute qu'on ne
+          retrouve plus, la choriste qui fait signe à la régie au milieu du refrain, l'ordinateur qui refuse de démarrer
+          sans Internet.
+        </p>
+        <p>
+          Rien de grave, mais assez pour détourner le regard de l'essentiel. Ces outils ne sont pas là pour en faire moins, mais pour
+          <strong>célébrer mieux</strong>. Nous voulons que l'Eucharistie et toute la vie paroissiale se vivent avec encore plus
+          de beauté et d'enthousiasme, pour tous : l'assemblée qui chante, le chœur qui l'entraîne, et les bénévoles
+          qui préparent dans l'ombre.
+        </p>
+        <p class="signature">Un projet porté à cœur par un bénévole de paroisse, au Québec.</p>
+      </div>
+    </section>
+
+    <!-- Le nom -->
+    <section id="nom" class="name">
+      <div class="name-card reveal">
+        <div class="name-word" aria-hidden="true">jubilāre</div>
+        <div>
+          <p class="eyebrow">Pourquoi « Jubila »</p>
+          <h2>Un nom qui vient de la louange</h2>
+          <p>
+            En latin, <em>jubilare</em> veut dire pousser des cris de joie. C'est le premier mot du Psaume 100 dans la Vulgate,
+            que l'Église chante depuis des siècles : <span class="latin">« Jubilate Deo, omnis terra ; servite Domino in laetitia. »</span>
+            Acclamez Dieu, toute la terre ; servez le Seigneur dans la joie.
+          </p>
+          <p>
+            Le chant grégorien a aussi son <em>jubilus</em> : la longue vocalise de l'Alléluia, où la mélodie continue quand
+            les mots s'arrêtent. Saint Augustin y voyait une joie trop grande pour tenir dans les mots (<em>Commentaire du psaume 32</em>).
+          </p>
+          <p class="strong">Jubila, c'est cette invitation : soyons fiers de nos chants, chantons-les et écoutons-les avec joie.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Fonctions -->
     <section id="fonctions" class="features">
-      <h2>Pensé pour la tribune, pas pour un studio</h2>
-      <p class="section-lede">Chaque fonction répond à une situation vécue un dimanche matin.</p>
-      <div class="grid">
-        <article>
+      <div class="section-head reveal">
+        <p class="eyebrow">Fonctions</p>
+        <h2>Pensé pour un dimanche matin, <em>pas pour un studio.</em></h2>
+      </div>
+      <div class="bento">
+        <article class="tile wide reveal">
+          <span class="icon" aria-hidden="true">◎</span>
           <h3>Le chœur garde la main</h3>
-          <p>La personne qui chante scanne un code QR puis entre un code à six chiffres, et son téléphone devient la télécommande. Elle voit la diapositive affichée, la suivante, et dispose d'un gros bouton « Suivant ». Plusieurs téléphones peuvent rester synchronisés.</p>
+          <p>La personne qui chante scanne un code QR, entre un code à six chiffres, et son téléphone devient la télécommande. Elle voit la diapositive affichée, la suivante, et dispose d'un grand bouton « Suivant ». Plusieurs téléphones peuvent rester synchronisés.</p>
         </article>
-        <article>
+        <article class="tile reveal">
+          <span class="icon" aria-hidden="true">✦</span>
           <h3>Un plan par célébration</h3>
-          <p>Le plan suit les moments liturgiques : entrée, Kyrie, psaume, offertoire, communion, envoi. Chaque messe, veillée ou mariage est enregistré, et le plan de l'an dernier se réutilise d'un clic.</p>
+          <p>Le plan suit les moments liturgiques, de l'entrée à l'envoi. Chaque messe est gardée en mémoire, et le plan de l'an dernier se réutilise d'un clic.</p>
         </article>
-        <article>
+        <article class="tile reveal">
+          <span class="icon" aria-hidden="true">↯</span>
           <h3>Dépanner en direct</h3>
-          <p>Un chant manque ? Collez le lien d'une page de paroles ou le texte lui-même. Jubila repère les couplets et le refrain, et le chant est prêt à projeter en quelques secondes.</p>
+          <p>Un chant imprévu ? Collez le lien d'une page de paroles ou le texte. Les couplets et le refrain sont repérés, et le chant est prêt en quelques secondes.</p>
         </article>
-        <article>
-          <h3>Une bibliothèque qui grandit</h3>
-          <p>La recherche retrouve un chant par son titre ou par une bribe de paroles, même avec une faute de frappe. Un catalogue libre de chants du domaine public se met à jour tout seul.</p>
-        </article>
-        <article>
+        <article class="tile reveal">
+          <span class="icon" aria-hidden="true">☾</span>
           <h3>Hors ligne en un geste</h3>
-          <p>Un seul bouton bascule en mode hors ligne. Jubila n'utilise alors que la bibliothèque de l'ordinateur et la télécommande passe par le réseau local : la célébration ne dépend plus d'Internet.</p>
+          <p>Un bouton suffit : Jubila n'utilise plus que la bibliothèque de l'ordinateur, et la télécommande passe par le réseau local. La messe ne dépend plus du Wi-Fi.</p>
         </article>
-        <article>
-          <h3>Les chants les plus chantés</h3>
-          <p>Jubila compte chaque projection et montre un palmarès par mois, par année et par paroisse. Si elles le souhaitent, les paroisses partagent leurs chiffres pour composer un palmarès commun.</p>
+        <article class="tile reveal">
+          <span class="icon" aria-hidden="true">❡</span>
+          <h3>Une bibliothèque vivante</h3>
+          <p>La recherche retrouve un chant par une bribe de paroles, même avec une faute de frappe. Vos fichiers OpenSong s'importent sans perte, et un catalogue libre se met à jour tout seul.</p>
+        </article>
+        <article class="tile full reveal">
+          <span class="icon" aria-hidden="true">♫</span>
+          <h3>Les chants que l'on aime</h3>
+          <p>Jubila compte chaque chant projeté et montre un palmarès par mois, par année et par paroisse. Si elles le souhaitent, les paroisses partagent leurs chiffres pour découvrir ensemble les chants qui font vivre leurs assemblées.</p>
         </article>
       </div>
     </section>
 
-    <section id="dimanche" class="steps">
-      <h2>Un dimanche avec Jubila</h2>
+    <!-- Un dimanche -->
+    <section class="steps">
+      <div class="section-head reveal">
+        <p class="eyebrow">Un dimanche avec Jubila</p>
+        <h2>Trois moments, <em>aucune course.</em></h2>
+      </div>
       <ol>
-        <li><span class="n">1</span><div><h3>Samedi soir</h3><p>Vous cherchez les chants et les placez dans le plan, moment par moment. L'événement « Messe du dimanche » est enregistré.</p></div></li>
-        <li><span class="n">2</span><div><h3>Avant la messe</h3><p>Vous ouvrez la projection sur le second écran. Le chœur scanne le code QR, et la télécommande est prête.</p></div></li>
-        <li><span class="n">3</span><div><h3>Pendant la messe</h3><p>Le chœur fait défiler les paroles. Si un chant n'était pas prévu, il s'ajoute en quelques secondes. Un écran noir est disponible pendant l'homélie.</p></div></li>
+        <li class="reveal"><span class="n">I</span><h3>La veille</h3><p>Vous choisissez les chants et les placez dans le plan, moment par moment. La célébration est enregistrée.</p></li>
+        <li class="reveal"><span class="n">II</span><h3>Avant la messe</h3><p>La projection s'ouvre sur le second écran. Le chœur scanne le code QR, et la télécommande est prête.</p></li>
+        <li class="reveal"><span class="n">III</span><h3>Pendant la célébration</h3><p>Le chœur fait défiler les paroles. Un chant imprévu s'ajoute en quelques secondes, et l'écran se met en noir pendant l'homélie.</p></li>
       </ol>
     </section>
 
+    <!-- Droits -->
     <section id="droits" class="rights">
-      <div>
-        <h2>Le respect des auteurs fait partie du projet</h2>
-        <p>Les paroles des chants liturgiques récents appartiennent à leurs auteurs et éditeurs. Jubila ne les distribue pas. Chaque paroisse importe ses propres chants dans le cadre de sa licence (SECLI, CCLI, One License), et les crédits s'affichent au pied de chaque diapositive.</p>
-        <p>Le catalogue partagé ne contient que des textes du domaine public : hymnes latines, cantiques anciens, prières de l'Église. <a href="https://github.com/Me710/JUBILA/blob/main/CONTRIBUER.md">Vous pouvez l'enrichir.</a></p>
+      <div class="rights-card reveal">
+        <blockquote>
+          <p>« … par des psaumes, par des hymnes, par des cantiques spirituels, chantant à Dieu dans vos cœurs. »</p>
+          <cite>Colossiens 3, 16</cite>
+        </blockquote>
+        <div>
+          <h2>Honorer les chants, c'est aussi honorer leurs auteurs</h2>
+          <p>Les chants liturgiques récents sont le fruit du travail de compositeurs, de paroliers et d'éditeurs. Jubila ne distribue pas leurs paroles. Chaque paroisse importe ses propres chants dans le cadre de sa licence (SECLI, CCLI, One License), et les crédits s'affichent au pied de chaque diapositive.</p>
+          <p>Le catalogue partagé ne contient que des textes du domaine public : hymnes latines, cantiques anciens, prières de l'Église. <a href="https://github.com/Me710/JUBILA/blob/main/CONTRIBUER.md">Vous pouvez l'enrichir.</a></p>
+        </div>
       </div>
     </section>
 
+    <!-- Feuille de route -->
     <section class="roadmap">
-      <h2>Ce qui vient ensuite</h2>
-      <ul>
-        <li><strong>Comptes paroisse</strong> pour synchroniser plusieurs ordinateurs</li>
-        <li><strong>Reconnaissance du chant</strong> à l'écoute, entièrement sur l'appareil</li>
-        <li><strong>Pistes instrumentales</strong> et paroles synchronisées, sous licence</li>
-        <li><strong>Une application d'écoute</strong> ouverte de musique catholique</li>
+      <div class="section-head reveal">
+        <p class="eyebrow">Ce que nous préparons</p>
+        <h2>Le chemin continue</h2>
+      </div>
+      <ul class="reveal">
+        <li><strong>Comptes paroisse</strong><span>Plusieurs ordinateurs, une seule bibliothèque synchronisée.</span></li>
+        <li><strong>Reconnaissance du chant</strong><span>Jubila reconnaît ce que le chœur entonne, entièrement sur l'appareil.</span></li>
+        <li><strong>Pistes et karaoké</strong><span>Accompagnements instrumentaux et paroles synchronisées, sous licence.</span></li>
+        <li><strong>Une application d'écoute</strong><span>Un lieu ouvert pour découvrir et réécouter la musique catholique.</span></li>
       </ul>
     </section>
 
-    <section class="final">
+    <!-- Appel final -->
+    <section class="final reveal">
+      <img src="/logo.svg" width="72" height="72" alt="" />
+      <p class="final-verse">« Chantez-lui un cantique nouveau&nbsp;! Faites retentir vos instruments et vos voix&nbsp;! »<span>Psaume 33, 3</span></p>
       <h2>Prêt pour dimanche ?</h2>
       <div class="cta center">
         <a class="btn" href="https://app.jubila.org/">Ouvrir la régie</a>
@@ -124,8 +201,26 @@
   </main>
 
   <footer>
-    <span><span class="mark small" aria-hidden="true">♪</span> Jubila, du latin <em>jubilare</em> : chanter sa joie.</span>
-    <span><a href="https://github.com/Me710/JUBILA">GitHub</a> · <a href="https://github.com/Me710/JUBILA/blob/main/LICENSE">GPL-3.0</a> · Fait au Québec par des bénévoles</span>
+    <div class="foot-brand"><img src="/logo.svg" width="24" height="24" alt="" /> Jubila · du latin <em>jubilare</em>, chanter sa joie</div>
+    <div class="foot-links">
+      <a href="https://github.com/Me710/JUBILA">Code source</a>
+      <a href="https://github.com/Me710/JUBILA/blob/main/LICENSE">Licence GPL-3.0</a>
+      <a href="https://github.com/Me710/JUBILA/blob/main/CONTRIBUER.md">Contribuer</a>
+    </div>
+    <p class="foot-note">Citations bibliques : traduction Louis Segond (1910) et Vulgate. Fait au Québec par des bénévoles.</p>
   </footer>
+
+  <script>
+    // Apparition douce des sections ; rien ne bouge si l'utilisateur limite les animations.
+    const items = document.querySelectorAll(".reveal");
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches || !("IntersectionObserver" in window)) {
+      items.forEach((el) => el.classList.add("in"));
+    } else {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) if (e.isIntersecting) { e.target.classList.add("in"); io.unobserve(e.target); }
+      }, { rootMargin: "0px 0px -8% 0px" });
+      items.forEach((el) => io.observe(el));
+    }
+  </script>
 </body>
 </html>
