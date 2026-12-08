@@ -4,7 +4,7 @@ import {
   type LiturgicalMoment,
   OpenSongParseError,
   parseOpenSong,
-  SAMPLE_SONGS,
+  PUBLIC_DOMAIN_CATALOG,
   searchSongs,
   type Song,
 } from "@cantique/core";
@@ -52,7 +52,13 @@ function usePersistent<T>(key: string, initial: T) {
 }
 
 export function Regie() {
-  const [library, setLibrary] = usePersistent<Song[]>("cantique.library", SAMPLE_SONGS);
+  // Bibliothèque = catalogue libre livré avec l'app + chants importés par la paroisse.
+  const [imported, setImported] = usePersistent<Song[]>("cantique.imported", []);
+  const library = useMemo(() => {
+    const merged = new Map(PUBLIC_DOMAIN_CATALOG.map((s) => [s.id, s]));
+    imported.forEach((s) => merged.set(s.id, s));
+    return [...merged.values()];
+  }, [imported]);
   const [plan, setPlan] = usePersistent<PlanEntry[]>("cantique.plan", []);
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
@@ -99,7 +105,7 @@ export function Regie() {
         failed.push(`${file.name}${error instanceof OpenSongParseError ? ` (${error.message})` : ""}`);
       }
     }
-    setLibrary((lib) => {
+    setImported((lib) => {
       const merged = new Map(lib.map((s) => [s.id, s]));
       imported.forEach((s) => merged.set(s.id, s));
       return [...merged.values()];

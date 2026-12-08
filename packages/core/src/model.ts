@@ -64,6 +64,8 @@ export interface Credits {
   ccli?: string;
   /** Le texte est-il dans le domaine public ? */
   publicDomain?: boolean;
+  /** Provenance du texte (recueil, édition), pour la vérification. */
+  source?: string;
 }
 
 export interface Song {

@@ -6,6 +6,7 @@
 
 ## Ce que fait la version actuelle (phase 0)
 
+- **Catalogue libre intégré** : 17 chants et prières du domaine public (cantiques de Noël et d'Avent, ordinaire de la messe en latin, hymnes et antiennes mariales).
 - Bibliothèque de chants avec **recherche tolérante** : accents, casse, fautes de frappe, bribes de paroles.
 - **Import OpenSong** (fichiers chant XML) : sections, ordre de présentation, couplets numérotés, `||` et `|`, commentaires.
 - **Plan de célébration** par moments liturgiques (entrée, Kyrie… envoi), avec aperçu en direct et diapositive suivante.
@@ -45,7 +46,7 @@ Raccourcis de la régie : flèches, espace ou cliqueur pour avancer · `B` écra
 
 ## Droits d'auteur des chants
 
-Le logiciel est libre ; **les chants ne le sont pas forcément**. Cantique ne livre aucune parole protégée : chaque paroisse importe ses propres chants, sous sa licence (SECLI, One License, CCLI…). Seuls des chants du domaine public servent d'exemples. Voir [docs/droits-d-auteur.md](docs/droits-d-auteur.md).
+Le logiciel est libre ; **les chants ne le sont pas forcément**. Cantique ne livre aucune parole protégée : chaque paroisse importe ses propres chants, sous sa licence (SECLI, One License, CCLI…). Le catalogue intégré ne contient que des textes du domaine public, transcrits des versions traditionnelles et à relire sur une édition de référence. Voir [docs/droits-d-auteur.md](docs/droits-d-auteur.md).
 
 ## Licence
 

@@ -36,10 +36,12 @@ export function buildSlides(song: Song, options: SlideOptions = {}): Slide[] {
     const section = byId.get(id);
     if (!section) continue;
     const pages = section.slides.flatMap((slide) => chunk(slide, maxLines));
-    const base = sectionLabel(section);
+    // Un chant d'un seul tenant (Gloria, Salve Regina…) n'a pas de « couplet » : on numérote les parties.
+    const base = song.sections.length === 1 ? "" : sectionLabel(section);
     pages.forEach((lines, i) => {
+      const part = `${i + 1}/${pages.length}`;
       // « Couplet 1 (1/2) » quand une section tient sur plusieurs diapositives.
-      const label = pages.length > 1 ? `${base} (${i + 1}/${pages.length})` : base;
+      const label = base ? (pages.length > 1 ? `${base} (${part})` : base) : pages.length > 1 ? part : "Texte";
       slides.push({ index: slides.length, sectionId: id, label, lines, credits });
     });
   }
