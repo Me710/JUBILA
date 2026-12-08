@@ -24,6 +24,61 @@ fn lock<T>(m: &Mutex<T>) -> CmdResult<std::sync::MutexGuard<'_, T>> {
     m.lock().map_err(|_| "ressource indisponible".to_string())
 }
 
+// ——— Import d'une page web ———
+
+const PAGE_LIMIT: usize = 3 * 1024 * 1024;
+
+#[derive(Serialize)]
+#[serde(rename_all = "camelCase")]
+struct FetchedPage {
+    final_url: String,
+    html: String,
+}
+
+/// Télécharge une page web demandée par l'utilisateur (import de paroles).
+/// Côté Rust : pas de restriction CORS, taille et délai bornés.
+#[tauri::command]
+async fn fetch_page(url: String) -> CmdResult<FetchedPage> {
+    let parsed = reqwest::Url::parse(url.trim()).map_err(|_| "Adresse invalide.".to_string())?;
+    if !matches!(parsed.scheme(), "http" | "https") {
+        return Err("Seules les adresses http(s) sont acceptées.".into());
+    }
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(12))
+        .redirect(reqwest::redirect::Policy::limited(5))
+        .user_agent(concat!(
+            "Jubila/",
+            env!("CARGO_PKG_VERSION"),
+            " (import de paroles)"
+        ))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let mut response = client
+        .get(parsed)
+        .send()
+        .await
+        .map_err(|_| "Page injoignable.".to_string())?;
+    if !response.status().is_success() {
+        return Err(format!("Le site a répondu {}.", response.status().as_u16()));
+    }
+    let final_url = response.url().to_string();
+    let mut body = Vec::new();
+    while let Some(chunk) = response
+        .chunk()
+        .await
+        .map_err(|_| "Téléchargement interrompu.".to_string())?
+    {
+        body.extend_from_slice(&chunk);
+        if body.len() > PAGE_LIMIT {
+            return Err("Page trop volumineuse.".into());
+        }
+    }
+    Ok(FetchedPage {
+        final_url,
+        html: String::from_utf8_lossy(&body).into_owned(),
+    })
+}
+
 // ——— Moteur de présentation ———
 
 /// Applique une commande ; le nouvel état est diffusé aux fenêtres et aux téléphones.
@@ -185,6 +240,7 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            fetch_page,
             engine_command,
             engine_snapshot,
             open_projection,

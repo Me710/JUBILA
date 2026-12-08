@@ -56,4 +56,7 @@ Défini deux fois, à l'identique, et vérifié par un test de chaque côté :
 | 1 · MVP régie ✅ | SQLite + FTS5, serveur local + QR code + PIN, éditeur de chant, thèmes | Une messe réelle projetée depuis un téléphone |
 | 2 · Synchronisation | Comptes paroisse, sync hors ligne, catalogue partagé | Position écrite de SECLI et des Éditions de l'Emmanuel |
 | 3 · Reconnaissance | whisper.cpp local, suggestion du chant et de la section | — |
+| 1.5 · Préparer et dépanner ✅ | Import depuis un lien, mode en ligne / hors ligne, événements et historique des plans, statistiques locales de projection | Un dépannage en direct en moins de 30 s |
 | 4 · Audio et karaoké | Pistes sous licence, paroles synchronisées | Licences audio signées |
+| 5 · Statistiques partagées | Agrégation des projections par paroisse et par période (base Postgres), palmarès annuel ouvert à tous | Accord des paroisses, base hébergée |
+| 6 · Écoute (long terme) | Application ouverte d'écoute de musique chrétienne catholique, alimentée par le catalogue et les pistes sous licence | Licences de diffusion des éditeurs |

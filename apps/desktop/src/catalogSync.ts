@@ -8,6 +8,7 @@ import { isPublishedCatalog, planSync } from "@jubila/core";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { inTauri } from "./bridge";
 import { library } from "./library";
+import { forcedOffline } from "./onlineMode";
 
 const HOSTED = "https://web-production-db1208b5.up.railway.app/catalog/catalog.json";
 export const CATALOG_URL: string =
@@ -69,6 +70,7 @@ export function useCatalogSync(onChange: () => void) {
 
   const syncNow = useCallback(async () => {
     if (running.current) return;
+    if (forcedOffline()) return setStatus((s) => ({ ...s, state: "offline" }));
     running.current = true;
     setStatus((s) => ({ ...s, state: "syncing" }));
     const next = await syncCatalog();

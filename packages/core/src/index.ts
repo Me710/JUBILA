@@ -9,3 +9,5 @@ export { CATALOG_VERSION } from "./catalog/public-domain.js";
 export * from "./catalog/chant.js";
 export * from "./catalog/sync.js";
 export * from "./lookup.js";
+export * from "./webpage.js";
+export * from "./stats.js";

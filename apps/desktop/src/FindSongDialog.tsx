@@ -8,6 +8,8 @@ import {
   type Song,
 } from "@jubila/core";
 import { type FormEvent, useEffect, useRef, useState } from "react";
+import { useOnlineMode } from "./onlineMode";
+import { importFromUrl, looksLikeUrl } from "./pageImport";
 
 interface Props {
   initialQuery: string;
@@ -16,7 +18,7 @@ interface Props {
   onClose(): void;
 }
 
-type Tab = "online" | "paste";
+type Tab = "link" | "online" | "paste";
 type State =
   | { kind: "idle" }
   | { kind: "loading" }
@@ -31,7 +33,10 @@ const webSearch = (q: string) => `https://duckduckgo.com/?q=${encodeURIComponent
  * l'éditeur et reste dans la bibliothèque locale.
  */
 export function FindSongDialog({ initialQuery, onPick, onClose }: Props) {
-  const [tab, setTab] = useState<Tab>("online");
+  const { online } = useOnlineMode();
+  const [tab, setTab] = useState<Tab>(looksLikeUrl(initialQuery) ? "link" : online ? "online" : "paste");
+  const [link, setLink] = useState(looksLikeUrl(initialQuery) ? initialQuery.trim() : "");
+  const [linkState, setLinkState] = useState<{ kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string }>({ kind: "idle" });
   const [query, setQuery] = useState(initialQuery);
   const [state, setState] = useState<State>({ kind: "idle" });
   const [title, setTitle] = useState(initialQuery);
@@ -39,8 +44,24 @@ export function FindSongDialog({ initialQuery, onPick, onClose }: Props) {
   const [source, setSource] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
 
+  const importLink = async (e?: FormEvent) => {
+    e?.preventDefault();
+    if (!link.trim()) return;
+    setLinkState({ kind: "loading" });
+    try {
+      onPick(await importFromUrl(link));
+    } catch (err) {
+      setLinkState({ kind: "error", message: err instanceof Error ? err.message : String(err) });
+    }
+  };
+
   const search = async (q: string) => {
     if (!q.trim()) return;
+    if (looksLikeUrl(q)) {
+      setLink(q.trim());
+      setTab("link");
+      return;
+    }
     setState({ kind: "loading" });
     try {
       const res = await fetch(lrclibSearchUrl(q));
@@ -58,7 +79,8 @@ export function FindSongDialog({ initialQuery, onPick, onClose }: Props) {
 
   useEffect(() => {
     inputRef.current?.focus();
-    if (initialQuery.trim()) void search(initialQuery);
+    if (online && looksLikeUrl(initialQuery)) void importLink();
+    else if (online && initialQuery.trim()) void search(initialQuery);
     // Recherche initiale seulement.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -82,6 +104,9 @@ export function FindSongDialog({ initialQuery, onPick, onClose }: Props) {
           <button className="link" onClick={onClose} aria-label="Fermer">×</button>
         </header>
         <div className="tabs" role="tablist">
+          <button role="tab" aria-selected={tab === "link"} className={tab === "link" ? "on" : ""} onClick={() => setTab("link")}>
+            Depuis un lien
+          </button>
           <button role="tab" aria-selected={tab === "online"} className={tab === "online" ? "on" : ""} onClick={() => setTab("online")}>
             Chercher en ligne
           </button>
@@ -90,7 +115,43 @@ export function FindSongDialog({ initialQuery, onPick, onClose }: Props) {
           </button>
         </div>
 
-        {tab === "online" ? (
+        {!online && tab !== "paste" ? (
+          <p className="hint offline-note">
+            Mode hors ligne : la recherche et l'import sur Internet sont coupés. Rebasculez « En ligne » dans la barre du haut, ou{" "}
+            <button className="link" onClick={() => setTab("paste")}>collez les paroles</button>.
+          </p>
+        ) : tab === "link" ? (
+          <>
+            <form className="find-bar" onSubmit={importLink}>
+              <input
+                className="search"
+                type="url"
+                inputMode="url"
+                placeholder="Collez l'adresse de la page des paroles (https://…)"
+                value={link}
+                onChange={(e) => setLink(e.target.value)}
+                autoFocus
+              />
+              <button className="btn" type="submit" disabled={linkState.kind === "loading" || !link.trim()}>
+                {linkState.kind === "loading" ? "Import…" : "Importer"}
+              </button>
+            </form>
+            <div className="find-results">
+              {linkState.kind === "error" ? (
+                <p className="hint warn">{linkState.message}</p>
+              ) : (
+                <p className="hint">
+                  Trouvez le chant sur le Web (<a href={webSearch(query || "chant")} target="_blank" rel="noreferrer">rechercher ↗</a>), copiez l'adresse
+                  de la page puis collez-la ici : les paroles sont extraites et découpées en diapositives, prêtes à relire.
+                </p>
+              )}
+            </div>
+            <p className="fine">
+              La page est lue à votre demande, une seule fois ; le chant reste dans votre bibliothèque, sur cet appareil, avec l'adresse comme source.
+              Pour projeter un chant protégé en public, il faut une licence (SECLI, CCLI, One License).
+            </p>
+          </>
+        ) : tab === "online" ? (
           <>
             <form className="find-bar" onSubmit={submitOnline}>
               <input ref={inputRef} className="search" type="search" placeholder="Titre, interprète ou bribe de paroles" value={query} onChange={(e) => setQuery(e.target.value)} />

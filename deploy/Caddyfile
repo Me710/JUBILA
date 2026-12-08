@@ -33,6 +33,11 @@
 		reverse_proxy 127.0.0.1:8787
 	}
 
+	# Import de paroles par lien : le relais télécharge la page pour la régie web.
+	handle /api/* {
+		reverse_proxy 127.0.0.1:8787
+	}
+
 	handle /remote/* {
 		try_files {path} /remote/index.html
 		file_server
