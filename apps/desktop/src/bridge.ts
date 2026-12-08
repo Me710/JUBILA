@@ -1,0 +1,162 @@
+/**
+ * Pont vers le moteur de présentation.
+ *
+ * Dans l'application Tauri, le moteur Rust (`crates/engine`) détient l'état ;
+ * on lui envoie des commandes par `invoke` et on écoute l'événement `snapshot`.
+ * Dans un simple navigateur (développement de l'interface), un moteur de repli
+ * en TypeScript joue le même rôle et diffuse l'état par BroadcastChannel,
+ * ce qui permet d'ouvrir la projection dans un autre onglet.
+ */
+
+import type { Command, Cursor, PlanItem, Snapshot } from "@cantique/core";
+
+type Listener = (snapshot: Snapshot) => void;
+
+export const inTauri = "__TAURI_INTERNALS__" in window;
+
+export interface Bridge {
+  send(command: Command): Promise<void>;
+  subscribe(listener: Listener): () => void;
+  openProjection(): Promise<void>;
+}
+
+class FallbackEngine {
+  private items: PlanItem[] = [];
+  private cursor: Cursor | null = null;
+  private black = false;
+  private version = 0;
+
+  apply(command: Command): void {
+    const before = JSON.stringify([this.cursor, this.black]);
+    switch (command.type) {
+      case "loadPlan":
+        this.items = command.items;
+        this.cursor = this.firstFrom(0);
+        this.black = false;
+        this.version++;
+        return;
+      case "next":
+        this.cursor = this.forward();
+        break;
+      case "previous":
+        this.cursor = this.backward();
+        break;
+      case "goto":
+        if ((this.items[command.item]?.slides.length ?? 0) > command.slide) {
+          this.cursor = { item: command.item, slide: command.slide };
+        }
+        break;
+      case "black":
+        this.black = command.on;
+        break;
+      case "hello":
+        return;
+    }
+    if (before !== JSON.stringify([this.cursor, this.black])) this.version++;
+  }
+
+  private firstFrom(item: number): Cursor | null {
+    for (let i = item; i < this.items.length; i++) if (this.items[i]!.slides.length) return { item: i, slide: 0 };
+    return null;
+  }
+
+  private lastBefore(item: number): Cursor | null {
+    for (let i = item - 1; i >= 0; i--) {
+      const n = this.items[i]!.slides.length;
+      if (n) return { item: i, slide: n - 1 };
+    }
+    return null;
+  }
+
+  private forward(): Cursor | null {
+    const c = this.cursor;
+    if (!c) return this.firstFrom(0);
+    if (c.slide + 1 < this.items[c.item]!.slides.length) return { item: c.item, slide: c.slide + 1 };
+    return this.firstFrom(c.item + 1) ?? c;
+  }
+
+  private backward(): Cursor | null {
+    const c = this.cursor;
+    if (!c) return null;
+    if (c.slide > 0) return { item: c.item, slide: c.slide - 1 };
+    return this.lastBefore(c.item) ?? c;
+  }
+
+  snapshot(): Snapshot {
+    const at = (c: Cursor | null) => (c ? (this.items[c.item]?.slides[c.slide] ?? null) : null);
+    const next = this.forward();
+    const same = next && this.cursor && next.item === this.cursor.item && next.slide === this.cursor.slide;
+    return {
+      version: this.version,
+      items: this.items.map((i) => ({ title: i.title, labels: i.slides.map((s) => s.label) })),
+      cursor: this.cursor,
+      black: this.black,
+      current: at(this.cursor),
+      next: same ? null : at(next),
+    };
+  }
+}
+
+function tauriBridge(): Bridge {
+  return {
+    async send(command) {
+      const { invoke } = await import("@tauri-apps/api/core");
+      await invoke("engine_command", { command });
+    },
+    subscribe(listener) {
+      let unlisten: (() => void) | undefined;
+      let cancelled = false;
+      void import("@tauri-apps/api/event").then(async ({ listen }) => {
+        const off = await listen<Snapshot>("snapshot", (e) => listener(e.payload));
+        if (cancelled) off();
+        else unlisten = off;
+        const { invoke } = await import("@tauri-apps/api/core");
+        listener(await invoke<Snapshot>("engine_snapshot"));
+      });
+      return () => {
+        cancelled = true;
+        unlisten?.();
+      };
+    },
+    async openProjection() {
+      const { invoke } = await import("@tauri-apps/api/core");
+      await invoke("open_projection");
+    },
+  };
+}
+
+function browserBridge(): Bridge {
+  const channel = new BroadcastChannel("cantique");
+  const engine = new FallbackEngine();
+  const listeners = new Set<Listener>();
+  let last: Snapshot | null = null;
+  const publish = (snapshot: Snapshot) => {
+    last = snapshot;
+    listeners.forEach((l) => l(snapshot));
+  };
+  // Seule la régie possède un moteur ; la projection ne fait qu'écouter.
+  const isOwner = !window.location.hash.startsWith("#/projection");
+  channel.onmessage = (event: MessageEvent<{ kind: string; snapshot?: Snapshot; command?: Command }>) => {
+    if (event.data.kind === "snapshot" && event.data.snapshot) publish(event.data.snapshot);
+    if (event.data.kind === "hello" && isOwner && last) channel.postMessage({ kind: "snapshot", snapshot: last });
+  };
+  if (!isOwner) channel.postMessage({ kind: "hello" });
+  return {
+    async send(command) {
+      engine.apply(command);
+      const snapshot = engine.snapshot();
+      channel.postMessage({ kind: "snapshot", snapshot });
+      publish(snapshot);
+    },
+    subscribe(listener) {
+      listeners.add(listener);
+      if (last) listener(last);
+      return () => listeners.delete(listener);
+    },
+    async openProjection() {
+      window.open(`${window.location.pathname}#/projection`, "cantique-projection", "popup,width=1280,height=720");
+    },
+  };
+}
+
+export const bridge: Bridge = inTauri ? tauriBridge() : browserBridge();

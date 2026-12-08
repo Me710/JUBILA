@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Régie et fenêtre de projection",
+  "windows": ["main", "projection"],
+  "permissions": ["core:default"]
+}

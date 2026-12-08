@@ -1,0 +1,18 @@
+{
+  "name": "cantique",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Projection moderne et libre des chants de célébration",
+  "license": "GPL-3.0-or-later",
+  "packageManager": "pnpm@10.28.0",
+  "scripts": {
+    "dev": "pnpm --filter @cantique/desktop dev",
+    "dev:remote": "pnpm --filter @cantique/remote dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "typescript": "^7.0.2"
+  }
+}
