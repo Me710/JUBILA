@@ -1,4 +1,4 @@
-import type { Snapshot } from "@cantique/core";
+import type { Snapshot } from "@jubila/core";
 import { useEffect, useState } from "react";
 import { bridge } from "./bridge";
 

@@ -238,25 +238,6 @@ dependencies = [
 ]
 
 [[package]]
-name = "cantique-desktop"
-version = "0.1.0"
-dependencies = [
- "cantique-engine",
- "serde",
- "serde_json",
- "tauri",
- "tauri-build",
-]
-
-[[package]]
-name = "cantique-engine"
-version = "0.1.0"
-dependencies = [
- "serde",
- "serde_json",
-]
-
-[[package]]
 name = "cargo-platform"
 version = "0.3.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -1693,6 +1674,25 @@ name = "jsonptr"
 version = "0.8.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "72c22d99362c7aac7d77efab6b49c2181674b165d7e6e7c755b3432ded64bf51"
+dependencies = [
+ "serde",
+ "serde_json",
+]
+
+[[package]]
+name = "jubila-desktop"
+version = "0.1.0"
+dependencies = [
+ "jubila-engine",
+ "serde",
+ "serde_json",
+ "tauri",
+ "tauri-build",
+]
+
+[[package]]
+name = "jubila-engine"
+version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",

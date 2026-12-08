@@ -1,4 +1,4 @@
-import type { SlideData } from "@cantique/core";
+import type { SlideData } from "@jubila/core";
 
 interface Props {
   slide: SlideData | null;

@@ -4,7 +4,7 @@ Ce document résume les contraintes connues. Ce n'est pas un avis juridique.
 
 ## Règles appliquées par le logiciel
 
-- **Aucune parole protégée n'est distribuée** avec Cantique. Les exemples sont du domaine public.
+- **Aucune parole protégée n'est distribuée** avec Jubila. Les exemples sont du domaine public.
 - Chaque paroisse **importe ses propres chants** et reste responsable de sa licence.
 - Les **crédits** (auteur, compositeur, éditeur, cote SECLI, numéro CCLI) s'affichent en pied de chaque diapositive.
 - Le futur **catalogue partagé** ne contiendra que des chants du domaine public ou explicitement autorisés par leurs ayants droit.

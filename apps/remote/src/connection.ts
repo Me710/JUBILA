@@ -5,7 +5,7 @@
  * Le serveur local (Axum) est livré en phase 1 ; ce module est déjà prêt.
  */
 
-import type { Command, ServerEvent, Snapshot } from "@cantique/core";
+import type { Command, ServerEvent, Snapshot } from "@jubila/core";
 
 export type Status = "connecting" | "online" | "offline";
 

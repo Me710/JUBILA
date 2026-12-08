@@ -1,8 +1,8 @@
-# Cantique
+# Jubila
 
 **Projection moderne et libre des chants de célébration.** Une régie qui tient dans la poche d'un choriste : la messe se prépare en cinq minutes, et la personne qui chante fait défiler les paroles depuis son téléphone.
 
-> Nom provisoire. Successeur moderne d'[OpenSong](https://opensong.org/), compatible avec ses fichiers.
+> Du latin *jubilare*, chanter sa joie. Successeur moderne d'[OpenSong](https://opensong.org/), compatible avec ses fichiers.
 
 ## Ce que fait la version actuelle (phase 0)
 
@@ -37,7 +37,7 @@ pnpm test                 # tests TypeScript
 cargo test --workspace    # tests Rust
 
 pnpm dev                  # interface de régie dans le navigateur (http://localhost:1420)
-pnpm --filter @cantique/desktop tauri dev   # application de bureau complète
+pnpm --filter @jubila/desktop tauri dev   # application de bureau complète
 ```
 
 Dans le navigateur, « Ouvrir la projection » ouvre un second onglet synchronisé : pratique pour travailler l'interface sans Tauri.
@@ -46,7 +46,7 @@ Raccourcis de la régie : flèches, espace ou cliqueur pour avancer · `B` écra
 
 ## Droits d'auteur des chants
 
-Le logiciel est libre ; **les chants ne le sont pas forcément**. Cantique ne livre aucune parole protégée : chaque paroisse importe ses propres chants, sous sa licence (SECLI, One License, CCLI…). Le catalogue intégré ne contient que des textes du domaine public, transcrits des versions traditionnelles et à relire sur une édition de référence. Voir [docs/droits-d-auteur.md](docs/droits-d-auteur.md).
+Le logiciel est libre ; **les chants ne le sont pas forcément**. Jubila ne livre aucune parole protégée : chaque paroisse importe ses propres chants, sous sa licence (SECLI, One License, CCLI…). Le catalogue intégré ne contient que des textes du domaine public, transcrits des versions traditionnelles et à relire sur une édition de référence. Voir [docs/droits-d-auteur.md](docs/droits-d-auteur.md).
 
 ## Licence
 

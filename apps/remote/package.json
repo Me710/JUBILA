@@ -1,5 +1,5 @@
 {
-  "name": "@cantique/remote",
+  "name": "@jubila/remote",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {
-    "@cantique/core": "workspace:*",
+    "@jubila/core": "workspace:*",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },

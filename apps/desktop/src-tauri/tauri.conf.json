@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "Cantique",
+  "productName": "Jubila",
   "version": "0.1.0",
-  "identifier": "org.cantique.regie",
+  "identifier": "org.jubila.regie",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:1420",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "Cantique — Régie",
+        "title": "Jubila — Régie",
         "width": 1440,
         "height": 900,
         "minWidth": 1100,

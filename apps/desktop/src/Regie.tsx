@@ -7,7 +7,7 @@ import {
   PUBLIC_DOMAIN_CATALOG,
   searchSongs,
   type Song,
-} from "@cantique/core";
+} from "@jubila/core";
 import { type ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { bridge } from "./bridge";
 import { SlideView } from "./SlideView";
@@ -53,13 +53,13 @@ function usePersistent<T>(key: string, initial: T) {
 
 export function Regie() {
   // Bibliothèque = catalogue libre livré avec l'app + chants importés par la paroisse.
-  const [imported, setImported] = usePersistent<Song[]>("cantique.imported", []);
+  const [imported, setImported] = usePersistent<Song[]>("jubila.imported", []);
   const library = useMemo(() => {
     const merged = new Map(PUBLIC_DOMAIN_CATALOG.map((s) => [s.id, s]));
     imported.forEach((s) => merged.set(s.id, s));
     return [...merged.values()];
   }, [imported]);
-  const [plan, setPlan] = usePersistent<PlanEntry[]>("cantique.plan", []);
+  const [plan, setPlan] = usePersistent<PlanEntry[]>("jubila.plan", []);
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -145,7 +145,7 @@ export function Regie() {
     <div className="regie">
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark" aria-hidden>♪</span> Cantique
+          <span className="brand-mark" aria-hidden>♪</span> Jubila
         </div>
         <div className="topbar-actions">
           <label className="btn ghost">

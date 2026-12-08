@@ -1,4 +1,4 @@
-import type { Snapshot } from "@cantique/core";
+import type { Snapshot } from "@jubila/core";
 import { StrictMode, useEffect, useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { type Connection, connect, type Status } from "./connection";

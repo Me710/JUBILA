@@ -8,7 +8,7 @@
  * ce qui permet d'ouvrir la projection dans un autre onglet.
  */
 
-import type { Command, Cursor, PlanItem, Snapshot } from "@cantique/core";
+import type { Command, Cursor, PlanItem, Snapshot } from "@jubila/core";
 
 type Listener = (snapshot: Snapshot) => void;
 
@@ -126,7 +126,7 @@ function tauriBridge(): Bridge {
 }
 
 function browserBridge(): Bridge {
-  const channel = new BroadcastChannel("cantique");
+  const channel = new BroadcastChannel("jubila");
   const engine = new FallbackEngine();
   const listeners = new Set<Listener>();
   let last: Snapshot | null = null;
@@ -154,7 +154,7 @@ function browserBridge(): Bridge {
       return () => listeners.delete(listener);
     },
     async openProjection() {
-      window.open(`${window.location.pathname}#/projection`, "cantique-projection", "popup,width=1280,height=720");
+      window.open(`${window.location.pathname}#/projection`, "jubila-projection", "popup,width=1280,height=720");
     },
   };
 }

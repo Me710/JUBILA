@@ -14,7 +14,7 @@ importers:
 
   apps/desktop:
     dependencies:
-      '@cantique/core':
+      '@jubila/core':
         specifier: workspace:*
         version: link:../../packages/core
       '@tauri-apps/api':
@@ -51,7 +51,7 @@ importers:
 
   apps/remote:
     dependencies:
-      '@cantique/core':
+      '@jubila/core':
         specifier: workspace:*
         version: link:../../packages/core
       react:

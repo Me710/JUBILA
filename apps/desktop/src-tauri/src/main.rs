@@ -3,7 +3,7 @@
 
 use std::sync::Mutex;
 
-use cantique_engine::{Command, Engine, Snapshot};
+use jubila_engine::{Command, Engine, Snapshot};
 use tauri::{AppHandle, Emitter, Manager, State, WebviewUrl, WebviewWindowBuilder};
 
 struct EngineState(Mutex<Engine>);
@@ -57,7 +57,7 @@ fn open_projection(app: AppHandle) -> Result<(), String> {
         "projection",
         WebviewUrl::App("index.html#/projection".into()),
     )
-    .title("Cantique — Projection")
+    .title("Jubila — Projection")
     .inner_size(1280.0, 720.0)
     .build()
     .map_err(|e| e.to_string())?;
@@ -80,5 +80,5 @@ fn main() {
             open_projection
         ])
         .run(tauri::generate_context!())
-        .expect("impossible de démarrer Cantique");
+        .expect("impossible de démarrer Jubila");
 }

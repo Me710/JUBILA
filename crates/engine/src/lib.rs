@@ -1,4 +1,4 @@
-//! Moteur de présentation de Cantique.
+//! Moteur de présentation de Jubila.
 //!
 //! Le moteur est l'unique source de vérité : la régie, l'écran de projection
 //! et chaque télécommande envoient des [`Command`] et reçoivent un [`Snapshot`].

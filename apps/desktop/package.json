@@ -1,5 +1,5 @@
 {
-  "name": "@cantique/desktop",
+  "name": "@jubila/desktop",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "tauri": "tauri"
   },
   "dependencies": {
-    "@cantique/core": "workspace:*",
+    "@jubila/core": "workspace:*",
     "@tauri-apps/api": "^2.13.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
