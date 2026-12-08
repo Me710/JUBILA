@@ -58,5 +58,5 @@ Défini deux fois, à l'identique, et vérifié par un test de chaque côté :
 | 3 · Reconnaissance | whisper.cpp local, suggestion du chant et de la section | — |
 | 1.5 · Préparer et dépanner ✅ | Import depuis un lien, mode en ligne / hors ligne, événements et historique des plans, statistiques locales de projection | Un dépannage en direct en moins de 30 s |
 | 4 · Audio et karaoké | Pistes sous licence, paroles synchronisées | Licences audio signées |
-| 5 · Statistiques partagées | Agrégation des projections par paroisse et par période (base Postgres), palmarès annuel ouvert à tous | Accord des paroisses, base hébergée |
+| 5 · Statistiques partagées 🚧 | Envoi volontaire des projections (paroisse, titre, date) au relais, base Postgres, palmarès toutes paroisses ; à venir : comptes paroisse pour authentifier les envois | Accord des paroisses, base hébergée |
 | 6 · Écoute (long terme) | Application ouverte d'écoute de musique chrétienne catholique, alimentée par le catalogue et les pistes sous licence | Licences de diffusion des éditeurs |

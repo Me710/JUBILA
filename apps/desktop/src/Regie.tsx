@@ -21,6 +21,7 @@ import { SongEditor } from "./SongEditor";
 import { FindSongDialog } from "./FindSongDialog";
 import { EventsDialog } from "./EventsDialog";
 import { StatsDialog } from "./StatsDialog";
+import { scheduleSync } from "./sharedStats";
 import { formatDate, loadEvents, type ParishEvent, type PlanEntry, recordPlay, saveEvents } from "./events";
 import { useOnlineMode } from "./onlineMode";
 import { useSnapshot } from "./useSnapshot";
@@ -126,6 +127,9 @@ export function Regie() {
     setNotice(`Événement « ${event.name} » ouvert.`);
   };
 
+  // Statistiques partagées : rattrape au démarrage ce qui n'a pas pu partir.
+  useEffect(() => scheduleSync(5_000), []);
+
   // Statistiques : un chant compte quand il arrive à l'écran (pas en écran noir).
   const liveItem = snapshot?.cursor?.item ?? null;
   const liveBlack = snapshot?.black ?? false;
@@ -133,7 +137,7 @@ export function Regie() {
     if (liveItem === null || liveBlack) return;
     const entry = plan[liveItem];
     const song = entry && byId.get(entry.songId);
-    if (song) recordPlay({ songId: song.id, title: song.title, ...(currentEventId && { eventId: currentEventId }) });
+    if (song && recordPlay({ songId: song.id, title: song.title, ...(currentEventId && { eventId: currentEventId }) })) scheduleSync();
     // Seul le passage à un autre chant compte, pas chaque modification du plan.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [liveItem, liveBlack]);

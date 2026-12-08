@@ -11,11 +11,14 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "pg": "^8.23.1",
     "ws": "^8.18.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "^0.6.2",
     "@jubila/core": "workspace:*",
     "@types/node": "^24.19.4",
+    "@types/pg": "^8.23.1",
     "@types/ws": "^8.5.12",
     "typescript": "^7.0.2",
     "vitest": "^5.1.2"
