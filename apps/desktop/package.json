@@ -5,8 +5,8 @@
   "type": "module",
   "license": "GPL-3.0-or-later",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev": "node ../../packages/core/scripts/build-catalog.mjs --json public/catalog/catalog.json && vite",
+    "build": "node ../../packages/core/scripts/build-catalog.mjs --check --json public/catalog/catalog.json && tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "tauri": "tauri"

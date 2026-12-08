@@ -1,0 +1,39 @@
+name: Proposer un chant
+description: Suggérer un chant libre de droits pour le catalogue partagé
+title: "Chant : "
+labels: ["catalogue"]
+body:
+  - type: input
+    id: titre
+    attributes: { label: Titre du chant }
+    validations: { required: true }
+  - type: input
+    id: auteurs
+    attributes: { label: "Auteur(s) du texte et années de vie, si connues" }
+    validations: { required: true }
+  - type: dropdown
+    id: licence
+    attributes:
+      label: Statut juridique du texte
+      options:
+        - Domaine public (auteur mort depuis plus de 70 ans, texte liturgique ancien)
+        - Licence Creative Commons
+        - Autorisation écrite de l'ayant droit (joindre la preuve)
+    validations: { required: true }
+  - type: input
+    id: source
+    attributes: { label: "Source (recueil, édition, lien)" }
+    validations: { required: true }
+  - type: textarea
+    id: paroles
+    attributes:
+      label: Paroles
+      description: "Une ligne vide entre les couplets ; indiquez le refrain."
+    validations: { required: true }
+  - type: checkboxes
+    id: engagement
+    attributes:
+      label: Vérification
+      options:
+        - label: Ce texte n'est pas un chant protégé (Emmanuel, Bayard, ADF, SECLI récent…) sans autorisation écrite.
+          required: true

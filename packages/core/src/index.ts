@@ -5,3 +5,6 @@ export * from "./search.js";
 export * from "./protocol.js";
 export { SAMPLE_SONGS } from "./samples.js";
 export { PUBLIC_DOMAIN_CATALOG } from "./catalog/public-domain.js";
+export { CATALOG_VERSION } from "./catalog/public-domain.js";
+export * from "./catalog/chant.js";
+export * from "./catalog/sync.js";

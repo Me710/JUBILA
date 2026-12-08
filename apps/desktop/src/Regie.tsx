@@ -13,6 +13,7 @@ import {
 import { type ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { bridge } from "./bridge";
 import { library } from "./library";
+import { describeStatus, useCatalogSync } from "./catalogSync";
 import { MOMENT_LABELS } from "./moments";
 import { PairingDialog } from "./PairingDialog";
 import { SlideView } from "./SlideView";
@@ -64,6 +65,7 @@ export function Regie() {
   const snapshot = useSnapshot();
 
   const refresh = useCallback(async () => setSongs(await library.list()), []);
+  const catalog = useCatalogSync(() => void refresh());
   useEffect(() => {
     void refresh();
   }, [refresh]);
@@ -202,6 +204,12 @@ export function Regie() {
 
       <section className="panel library" aria-label="Bibliothèque">
         <h2>Bibliothèque <span className="count">{songs.length}</span></h2>
+        <div className={`catalog-status ${catalog.status.state}`} role="status">
+          <span>{describeStatus(catalog.status)}</span>
+          <button className="link" disabled={catalog.status.state === "syncing"} onClick={() => void catalog.syncNow()}>
+            Mettre à jour
+          </button>
+        </div>
         <input
           ref={searchRef}
           className="search"

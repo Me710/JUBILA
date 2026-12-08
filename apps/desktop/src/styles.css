@@ -144,3 +144,8 @@ body[data-view="projection"] { background: #000; cursor: none; }
 .pin { color: var(--accent); font-size: 18px; letter-spacing: .12em; }
 .pairing .hint { padding: 0 18px 18px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.catalog-status { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 12px; color: var(--muted, #9aa); margin: -4px 0 10px; }
+.catalog-status.syncing span::before { content: "⟳ "; }
+.catalog-status.offline span, .catalog-status.error span { color: var(--warn, #d9a441); }
+.catalog-status .link:disabled { opacity: 0.5; cursor: default; }
