@@ -1,0 +1,180 @@
+{
+  "generated": "2026-12-08",
+  "demos": [
+    {
+      "id": "preparer",
+      "title": "Préparer la messe",
+      "summary": "Cherchez un chant, ajoutez-le au plan, choisissez le moment liturgique.",
+      "frames": [
+        {
+          "src": "/img/demo/preparer-1.webp",
+          "caption": "Tapez un titre ou une bribe de paroles, même approximative : « venite » retrouve Adeste fideles.",
+          "kind": "desktop",
+          "width": 1600,
+          "height": 956
+        },
+        {
+          "src": "/img/demo/preparer-2.webp",
+          "caption": "Entrée ajoute le chant au plan. Chaque chant prend sa place dans le déroulement de la messe.",
+          "kind": "desktop",
+          "width": 1600,
+          "height": 956
+        },
+        {
+          "src": "/img/demo/preparer-3.webp",
+          "caption": "Pendant la célébration, « Suivant » ou la barre d'espace fait avancer les paroles. La diapositive suivante est toujours visible.",
+          "kind": "desktop",
+          "width": 1600,
+          "height": 956
+        }
+      ]
+    },
+    {
+      "id": "projection",
+      "title": "La projection",
+      "summary": "Un second écran en plein écran, quatre thèmes, les crédits au pied de chaque diapositive.",
+      "frames": [
+        {
+          "src": "/img/demo/projection-1.webp",
+          "caption": "Thème Classique : texte blanc sur fond noir, lisible même dans une église lumineuse.",
+          "kind": "desktop",
+          "width": 1600,
+          "height": 900
+        },
+        {
+          "src": "/img/demo/projection-2.webp",
+          "caption": "Thème Vitrail : un bleu profond et lumineux, solennel pour les grandes fêtes.",
+          "kind": "desktop",
+          "width": 1600,
+          "height": 900
+        },
+        {
+          "src": "/img/demo/projection-3.webp",
+          "caption": "Thème Aube : clair et doux, idéal pour les célébrations de jour.",
+          "kind": "desktop",
+          "width": 1600,
+          "height": 900
+        }
+      ]
+    },
+    {
+      "id": "telephone",
+      "title": "Le chœur à la télécommande",
+      "summary": "Un code QR, un code à six chiffres, et le téléphone fait défiler les paroles.",
+      "frames": [
+        {
+          "src": "/img/demo/telephone-1.webp",
+          "caption": "« Relier un téléphone » affiche un code QR puis un code d'accès à six chiffres.",
+          "kind": "desktop",
+          "width": 1600,
+          "height": 956
+        },
+        {
+          "src": "/img/demo/telephone-2.webp",
+          "caption": "Le choriste scanne le code QR, puis entre le code d'accès.",
+          "kind": "phone",
+          "width": 520,
+          "height": 885
+        },
+        {
+          "src": "/img/demo/telephone-3.webp",
+          "caption": "Il voit la diapositive affichée, la suivante, et un grand bouton « Suivant ».",
+          "kind": "phone",
+          "width": 520,
+          "height": 885
+        },
+        {
+          "src": "/img/demo/telephone-4.webp",
+          "caption": "Le plan complet est à portée de pouce pour sauter directement à un chant.",
+          "kind": "phone",
+          "width": 520,
+          "height": 885
+        }
+      ]
+    },
+    {
+      "id": "lien",
+      "title": "Dépanner en direct",
+      "summary": "Un chant imprévu ? Collez le lien d'une page de paroles.",
+      "frames": [
+        {
+          "src": "/img/demo/lien-1.webp",
+          "caption": "« Trouver un chant », puis « Depuis un lien » : collez l'adresse de la page.",
+          "kind": "desktop",
+          "width": 1600,
+          "height": 956
+        },
+        {
+          "src": "/img/demo/lien-2.webp",
+          "caption": "Jubila extrait les paroles, repère couplets et refrain, et cite la source. Vérifiez, puis enregistrez.",
+          "kind": "desktop",
+          "width": 1600,
+          "height": 956
+        }
+      ]
+    },
+    {
+      "id": "evenements",
+      "title": "Une messe, un événement",
+      "summary": "Chaque célébration garde son plan ; l'historique se réutilise d'un clic.",
+      "frames": [
+        {
+          "src": "/img/demo/evenements-1.webp",
+          "caption": "Donnez un nom et une date à la célébration : le plan en cours y est enregistré.",
+          "kind": "desktop",
+          "width": 1600,
+          "height": 956
+        },
+        {
+          "src": "/img/demo/evenements-2.webp",
+          "caption": "Le plan porte le nom de l'événement et s'enregistre à chaque modification.",
+          "kind": "desktop",
+          "width": 1600,
+          "height": 956
+        },
+        {
+          "src": "/img/demo/evenements-3.webp",
+          "caption": "« À venir » et « Historique » : ouvrez, réutilisez ou supprimez une célébration.",
+          "kind": "desktop",
+          "width": 1600,
+          "height": 956
+        }
+      ]
+    },
+    {
+      "id": "statistiques",
+      "title": "Les chants les plus chantés",
+      "summary": "Un palmarès par période et par paroisse, à partager si vous le souhaitez.",
+      "frames": [
+        {
+          "src": "/img/demo/statistiques-1.webp",
+          "caption": "Chaque chant projeté est compté une fois par passage. Exportez le palmarès en tableur.",
+          "kind": "desktop",
+          "width": 1600,
+          "height": 956
+        },
+        {
+          "src": "/img/demo/statistiques-2.webp",
+          "caption": "Avec l'accord de la paroisse, découvrez les chants qui font vivre les autres communautés.",
+          "kind": "desktop",
+          "width": 1600,
+          "height": 956
+        }
+      ]
+    },
+    {
+      "id": "hors-ligne",
+      "title": "Hors ligne en un geste",
+      "summary": "La messe ne dépend jamais du Wi-Fi de l'église.",
+      "frames": [
+        {
+          "src": "/img/demo/hors-ligne-1.webp",
+          "caption": "Hors ligne, Jubila n'utilise que la bibliothèque de l'ordinateur ; le collage de paroles reste possible.",
+          "kind": "desktop",
+          "width": 1600,
+          "height": 956
+        }
+      ]
+    }
+  ]
+}
