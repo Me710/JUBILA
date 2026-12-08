@@ -4,15 +4,15 @@
 
 > Du latin *jubilare*, chanter sa joie. Successeur moderne d'[OpenSong](https://opensong.org/), compatible avec ses fichiers.
 
-## Ce que fait la version actuelle (phase 0)
+## Fonctionnalités
 
+- **Bibliothèque persistante** (SQLite) avec **recherche plein texte FTS5** tolérante : accents, casse, fautes de frappe, bribes de paroles.
 - **Catalogue libre intégré** : 17 chants et prières du domaine public (cantiques de Noël et d'Avent, ordinaire de la messe en latin, hymnes et antiennes mariales).
-- Bibliothèque de chants avec **recherche tolérante** : accents, casse, fautes de frappe, bribes de paroles.
 - **Import OpenSong** (fichiers chant XML) : sections, ordre de présentation, couplets numérotés, `||` et `|`, commentaires.
-- **Plan de célébration** par moments liturgiques (entrée, Kyrie… envoi), avec aperçu en direct et diapositive suivante.
-- **Fenêtre de projection** plein écran sur le second écran, crédits en pied de diapositive.
-- **Moteur de présentation** en Rust, source unique de vérité, et protocole JSON partagé avec la télécommande.
-- **Télécommande PWA** (interface prête ; le serveur local arrive en phase 1).
+- **Éditeur de chant** : crédits (auteurs, éditeur, cote SECLI), moments liturgiques, paroles en texte libre et aperçu en direct.
+- **Plan de célébration** par moments liturgiques, avec aperçu en direct et diapositive suivante.
+- **Projection** plein écran sur le second écran, crédits en pied de diapositive, **4 thèmes** (Classique, Vitrail, Aube, Contraste élevé) et taille du texte réglable.
+- **Télécommande sur téléphone** : la régie embarque un serveur local ; le choriste scanne un **QR code** (ou saisit un **code PIN**) et fait défiler les paroles. Plusieurs téléphones restent synchronisés.
 
 ## Architecture
 
@@ -21,6 +21,8 @@ apps/desktop          Régie : React + TypeScript, empaquetée par Tauri 2
 apps/desktop/src-tauri  Coque Tauri : fenêtres, commandes, diffusion de l'état
 apps/remote           Télécommande téléphone (PWA)
 crates/engine         Moteur de présentation (Rust) + protocole temps réel
+crates/library        Bibliothèque SQLite + recherche FTS5
+crates/server         Serveur local Axum : WebSocket, PIN, QR code
 packages/core         Modèle de chant, import/export OpenSong, diapositives, recherche
 docs/                 Architecture, feuille de route, droits d'auteur
 ```
@@ -41,6 +43,13 @@ pnpm --filter @jubila/desktop tauri dev   # application de bureau complète
 ```
 
 Dans le navigateur, « Ouvrir la projection » ouvre un second onglet synchronisé : pratique pour travailler l'interface sans Tauri.
+
+Tester la télécommande sans l'application de bureau :
+
+```bash
+pnpm --filter @jubila/remote build
+cargo run -p jubila-server     # affiche l'adresse et le code PIN à ouvrir sur un téléphone
+```
 
 Raccourcis de la régie : flèches, espace ou cliqueur pour avancer · `B` écran noir · `/` rechercher · `Entrée` ajoute le premier résultat au plan.
 

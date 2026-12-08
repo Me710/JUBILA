@@ -38,6 +38,7 @@ pub struct Engine {
     items: Vec<PlanItem>,
     cursor: Option<Cursor>,
     black: bool,
+    theme: Theme,
     version: u64,
 }
 
@@ -48,7 +49,7 @@ impl Engine {
 
     /// Applique une commande. Renvoie `true` si l'état a changé.
     pub fn apply(&mut self, command: Command) -> Result<bool, EngineError> {
-        let before = (self.cursor, self.black);
+        let before = (self.cursor, self.black, self.theme.clone());
         match command {
             Command::Hello { .. } => return Err(EngineError::NotACommand),
             Command::LoadPlan { items } => {
@@ -68,8 +69,15 @@ impl Engine {
                 self.cursor = Some(Cursor { item, slide });
             }
             Command::Black { on } => self.black = on,
+            Command::SetTheme { id, scale } => {
+                // Bornes raisonnables : lisible au fond de l'église sans déborder.
+                self.theme = Theme {
+                    id,
+                    scale: scale.clamp(0.5, 2.0),
+                };
+            }
         }
-        let changed = before != (self.cursor, self.black);
+        let changed = before != (self.cursor, self.black, self.theme.clone());
         if changed {
             self.version += 1;
         }
@@ -139,6 +147,7 @@ impl Engine {
                 .collect(),
             cursor: self.cursor,
             black: self.black,
+            theme: self.theme.clone(),
             current: self.slide_at(self.cursor),
             next: self.slide_at(next_cursor),
         }
@@ -237,6 +246,19 @@ mod tests {
         e.apply(Command::Black { on: true }).unwrap();
         assert_eq!(e.snapshot().version, v + 1);
         assert!(e.snapshot().black);
+    }
+
+    #[test]
+    fn le_theme_est_borne_et_diffuse() {
+        let mut e = loaded();
+        e.apply(Command::SetTheme {
+            id: "vitrail".into(),
+            scale: 5.0,
+        })
+        .unwrap();
+        let theme = e.snapshot().theme;
+        assert_eq!(theme.id, "vitrail");
+        assert_eq!(theme.scale, 2.0);
     }
 
     #[test]

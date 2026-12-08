@@ -170,11 +170,13 @@ function splitPeople(value: string): string[] {
     .filter(Boolean);
 }
 
-function slugify(value: string): string {
+export function slugify(value: string): string {
   return value
     .normalize("NFD")
     .replace(/\p{Diacritic}/gu, "")
     .toLowerCase()
+    .replace(/œ/g, "oe")
+    .replace(/æ/g, "ae")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
 }
@@ -236,14 +238,7 @@ export function parseOpenSong(xml: string, options: { id?: string } = {}): Song 
 
 /** Sérialise un `Song` au format OpenSong, pour l'export ou l'aller-retour. */
 export function toOpenSong(song: Song): string {
-  const lyrics = song.sections
-    .map((section) => {
-      const header = `[${section.id}]`;
-      const notes = (section.notes ?? []).map((n) => `;${n}`);
-      const body = section.slides.map((slide) => slide.map((l) => ` ${l}`).join("\n")).join("\n ||\n");
-      return [header, ...notes, body].join("\n");
-    })
-    .join("\n\n");
+  const lyrics = sectionsToLyrics(song.sections, { indent: true });
 
   const people = [...new Set([...song.credits.lyricists, ...song.credits.composers])].join(", ");
   const builder = new XMLBuilder({ format: true, indentBy: "  ", suppressEmptyNode: false });
@@ -261,4 +256,41 @@ export function toOpenSong(song: Song): string {
     },
   }) as string;
   return `<?xml version="1.0" encoding="UTF-8"?>\n${body}`;
+}
+
+/**
+ * Sections → texte éditable : `[V1]`, lignes de paroles, `||` entre diapositives,
+ * `;` pour les notes. Avec `indent`, chaque ligne de paroles commence par une
+ * espace, comme l'exige le format de fichier OpenSong.
+ */
+export function sectionsToLyrics(sections: Section[], options: { indent?: boolean } = {}): string {
+  const pad = options.indent ? " " : "";
+  return sections
+    .map((section) => {
+      const header = `[${section.id}]`;
+      const notes = (section.notes ?? []).map((n) => `;${n}`);
+      const body = section.slides.map((slide) => slide.map((l) => `${pad}${l}`).join("\n")).join(`\n${pad}||\n`);
+      return [header, ...notes, body].join("\n");
+    })
+    .join("\n\n");
+}
+
+/**
+ * Lit un texte saisi à la main (éditeur, catalogue) : les lignes n'ont pas
+ * besoin de commencer par une espace, et un chiffre en début de ligne reste
+ * du texte (« 3 fois saint »), contrairement au format de fichier OpenSong.
+ */
+export function parsePlainLyrics(text: string): Section[] {
+  const prepared = text
+    .replace(/\r\n?/g, "\n")
+    .trim()
+    .split("\n")
+    .map((line) => line.trim())
+    .map((line) =>
+      line === "" || line.startsWith("[") || line.startsWith(";") || line.startsWith(".") || line === "||"
+        ? line
+        : ` ${line}`,
+    )
+    .join("\n");
+  return parseOpenSongLyrics(prepared);
 }
