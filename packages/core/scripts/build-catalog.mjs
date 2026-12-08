@@ -54,7 +54,8 @@ const source = moduleSource(catalog);
 if (args.includes("--check")) {
   let current = "";
   try {
-    current = readFileSync(generated, "utf8");
+    // Windows (core.autocrlf) extrait le fichier en CRLF : on compare en LF.
+    current = readFileSync(generated, "utf8").replace(/\r\n?/g, "\n");
   } catch {}
   if (current !== source) {
     console.error("sources.generated.ts n'est pas à jour : lancez « pnpm --filter @jubila/core catalog ».");
