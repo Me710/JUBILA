@@ -13,6 +13,19 @@
 	header /assets/* Cache-Control "public, max-age=31536000, immutable"
 	header /remote/assets/* Cache-Control "public, max-age=31536000, immutable"
 
+	# Catalogue en ligne : lu par l'app de bureau (origine tauri://), donc CORS
+	# ouvert en lecture, et revalidé à chaque synchronisation.
+	header /catalog/* {
+		Access-Control-Allow-Origin "*"
+		Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
+		Cache-Control "no-cache"
+	}
+	@catalogPreflight {
+		method OPTIONS
+		path /catalog/*
+	}
+	respond @catalogPreflight 204
+
 	handle /remote/* {
 		try_files {path} /remote/index.html
 		file_server
