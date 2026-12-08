@@ -229,7 +229,7 @@ export function Regie() {
     <div className="regie">
       <header className="topbar">
         <div className="brand">
-          <span className="brand-mark" aria-hidden>♪</span> Jubila
+          <img className="brand-mark" src={`${import.meta.env.BASE_URL}favicon.svg`} alt="" aria-hidden /> Jubila
         </div>
         <div className="topbar-actions">
           <button

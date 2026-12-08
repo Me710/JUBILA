@@ -1,16 +1,17 @@
 /* Jetons de design : sombre par défaut (régie dans une église peu éclairée). */
 :root {
-  --bg: #0f1115;
-  --panel: #171a21;
-  --panel-2: #1e222b;
-  --line: #2a2f3a;
-  --text: #eef0f4;
-  --muted: #9aa3b2;
-  --accent: #e7b45a; /* or liturgique */
-  --accent-ink: #1a1306;
+  /* Identité Jubila : nuit indigo et or liturgique (voir branding/). */
+  --bg: #0d0c1d;
+  --panel: #15142a;
+  --panel-2: #1d1b36;
+  --line: #2b2947;
+  --text: #f3efe6;
+  --muted: #a9a4bd;
+  --accent: #f0b65a; /* or liturgique */
+  --accent-ink: #1b1306;
   --live: #4cc38a;
   --danger: #e5484d;
-  --radius: 10px;
+  --radius: 12px;
   --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   --slide-font: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
   color-scheme: dark;
@@ -18,7 +19,7 @@
 
 * { box-sizing: border-box; }
 html, body, #root { height: 100%; margin: 0; }
-body { background: var(--bg); color: var(--text); font: 14px/1.45 var(--font); }
+body { background: radial-gradient(70vw 50vh at 85% -10%, rgba(240, 182, 90, .08), transparent 60%), radial-gradient(60vw 60vh at 0% -10%, rgba(109, 91, 208, .14), transparent 60%), var(--bg); color: var(--text); font: 14px/1.45 var(--font); }
 button, input, select { font: inherit; color: inherit; }
 h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 12px; }
 h3 { font-size: 12px; color: var(--muted); margin: 16px 0 8px; font-weight: 500; }
@@ -34,7 +35,7 @@ h3 { font-size: 12px; color: var(--muted); margin: 16px 0 8px; font-weight: 500;
 }
 .topbar { grid-area: top; display: flex; align-items: center; justify-content: space-between; }
 .brand { font-weight: 700; font-size: 17px; display: flex; gap: 8px; align-items: center; }
-.brand-mark { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 8px; background: var(--accent); color: var(--accent-ink); }
+.brand-mark { display: block; width: 30px; height: 30px; border-radius: 8px; }
 .topbar-actions { display: flex; gap: 8px; }
 .notice { grid-area: notice; background: var(--panel-2); border: 1px solid var(--line); border-radius: var(--radius); padding: 8px 12px; display: flex; justify-content: space-between; }
 
