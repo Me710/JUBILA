@@ -12,7 +12,7 @@
 - **Importer depuis un lien** : collez l'adresse d'une page de paroles ; Jubila en extrait le texte, détecte couplets et refrain et ouvre l'éditeur en quelques secondes.
 - **Mode en ligne / hors ligne** : hors ligne, Jubila n'utilise que la bibliothèque locale (aucune requête réseau).
 - **Événements** : un plan par messe ou célébration, avec historique, réutilisation et date.
-- **Statistiques** : nombre de projections par chant, palmarès par période et par paroisse, export CSV (stockées sur l'appareil).
+- **Statistiques** : nombre de projections par chant, palmarès par période et par paroisse, export CSV. Sur accord de la paroisse, les projections (paroisse, titre, date) sont partagées et un palmarès **toutes paroisses** est consultable.
 - **Import OpenSong** (fichiers chant XML) : sections, ordre de présentation, couplets numérotés, `||` et `|`, commentaires.
 - **Éditeur de chant** : crédits (auteurs, éditeur, cote SECLI), moments liturgiques, paroles en texte libre et aperçu en direct.
 - **Plan de célébration** par moments liturgiques, avec aperçu en direct et diapositive suivante.

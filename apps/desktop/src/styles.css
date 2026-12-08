@@ -236,3 +236,7 @@ body[data-view="projection"] { background: #000; cursor: none; }
 .lib-head h2 { white-space: nowrap; margin-bottom: 4px; }
 .lib-actions { white-space: nowrap; }
 .lib-actions .link { white-space: nowrap; }
+.stats-list .name small { color: var(--muted, #9aa); font-size: 12px; }
+.stats-foot { flex-wrap: wrap; }
+.stats-foot label.share { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; }
+.stats-foot label.share input { margin: 0; padding: 0; }
