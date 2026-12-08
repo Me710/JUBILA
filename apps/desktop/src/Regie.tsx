@@ -2,34 +2,22 @@ import {
   buildSlides,
   LITURGICAL_MOMENTS,
   type LiturgicalMoment,
+  normalize,
   OpenSongParseError,
   parseOpenSong,
-  PUBLIC_DOMAIN_CATALOG,
-  searchSongs,
+  similarity,
   type Song,
+  THEMES,
+  type ThemeId,
 } from "@jubila/core";
 import { type ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { bridge } from "./bridge";
+import { library } from "./library";
+import { MOMENT_LABELS } from "./moments";
+import { PairingDialog } from "./PairingDialog";
 import { SlideView } from "./SlideView";
+import { SongEditor } from "./SongEditor";
 import { useSnapshot } from "./useSnapshot";
-
-const MOMENT_LABELS: Record<LiturgicalMoment, string> = {
-  entree: "Entrée",
-  penitentiel: "Préparation pénitentielle",
-  gloria: "Gloire à Dieu",
-  psaume: "Psaume",
-  acclamation: "Acclamation",
-  "priere-universelle": "Prière universelle",
-  offertoire: "Offertoire",
-  sanctus: "Sanctus",
-  anamnese: "Anamnèse",
-  agnus: "Agneau de Dieu",
-  communion: "Communion",
-  "action-de-graces": "Action de grâces",
-  envoi: "Envoi",
-  marial: "Chant marial",
-  louange: "Louange",
-};
 
 interface PlanEntry {
   key: string;
@@ -37,7 +25,6 @@ interface PlanEntry {
   moment: LiturgicalMoment | "";
 }
 
-// Phase 0 : stockage local du navigateur. La phase 1 passe à SQLite côté Rust.
 function usePersistent<T>(key: string, initial: T) {
   const [value, setValue] = useState<T>(() => {
     try {
@@ -51,37 +38,61 @@ function usePersistent<T>(key: string, initial: T) {
   return [value, setValue] as const;
 }
 
+/** Ligne de paroles la plus proche de la requête, pour l'aperçu des résultats. */
+function bestLine(song: Song, query: string): string | undefined {
+  const q = normalize(query);
+  let best: { line: string; score: number } | undefined;
+  for (const line of song.sections.flatMap((s) => s.slides.flat())) {
+    const score = normalize(line).includes(q) ? 1 : similarity(q, line);
+    if (!best || score > best.score) best = { line, score };
+  }
+  const titleScore = Math.max(...[song.title, ...song.aka].map((t) => (normalize(t).includes(q) ? 1 : similarity(q, t))));
+  return best && best.score > titleScore ? best.line : undefined;
+}
+
+type Editing = { song: Song | null } | null;
+
 export function Regie() {
-  // Bibliothèque = catalogue libre livré avec l'app + chants importés par la paroisse.
-  const [imported, setImported] = usePersistent<Song[]>("jubila.imported", []);
-  const library = useMemo(() => {
-    const merged = new Map(PUBLIC_DOMAIN_CATALOG.map((s) => [s.id, s]));
-    imported.forEach((s) => merged.set(s.id, s));
-    return [...merged.values()];
-  }, [imported]);
+  const [songs, setSongs] = useState<Song[]>([]);
   const [plan, setPlan] = usePersistent<PlanEntry[]>("jubila.plan", []);
   const [query, setQuery] = useState("");
+  const [hits, setHits] = useState<string[] | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const [editing, setEditing] = useState<Editing>(null);
+  const [pairingOpen, setPairingOpen] = useState(false);
   const searchRef = useRef<HTMLInputElement>(null);
   const snapshot = useSnapshot();
 
-  const byId = useMemo(() => new Map(library.map((s) => [s.id, s])), [library]);
-  const results = useMemo(
-    () =>
-      query.trim()
-        ? searchSongs(library, query, 30)
-        : [...library].sort((a, b) => a.title.localeCompare(b.title, "fr")).map((song) => ({ song, score: 1 })),
-    [library, query],
-  );
+  const refresh = useCallback(async () => setSongs(await library.list()), []);
+  useEffect(() => {
+    void refresh();
+  }, [refresh]);
 
-  // Chaque modification du plan est envoyée au moteur, qui la diffuse à la projection.
+  const byId = useMemo(() => new Map(songs.map((s) => [s.id, s])), [songs]);
+
+  // Recherche : SQLite FTS5 dans l'application de bureau, TypeScript dans le navigateur.
+  useEffect(() => {
+    if (!query.trim()) {
+      setHits(null);
+      return;
+    }
+    let current = true;
+    void library.search(query, 30).then((h) => current && setHits(h.map((x) => x.id)));
+    return () => {
+      current = false;
+    };
+  }, [query, songs]);
+
+  const results = useMemo(() => (hits ? hits.flatMap((id) => byId.get(id) ?? []) : songs), [hits, byId, songs]);
+
+  // Chaque modification du plan est envoyée au moteur, qui la diffuse à la projection et aux téléphones.
   useEffect(() => {
     const items = plan.flatMap((entry) => {
       const song = byId.get(entry.songId);
       return song ? [{ title: song.title, slides: buildSlides(song) }] : [];
     });
-    void bridge.send({ type: "loadPlan", items });
-  }, [plan, byId]);
+    if (songs.length > 0) void bridge.send({ type: "loadPlan", items });
+  }, [plan, byId, songs.length]);
 
   const addToPlan = (song: Song) =>
     setPlan((p) => [...p, { key: crypto.randomUUID(), songId: song.id, moment: song.moments[0] ?? "" }]);
@@ -93,47 +104,72 @@ export function Regie() {
       return next;
     });
 
+  const saveSong = async (song: Song) => {
+    await library.upsert(song);
+    await refresh();
+    setEditing(null);
+    setNotice(`« ${song.title} » enregistré.`);
+  };
+
+  const deleteSong = async (id: string) => {
+    const title = byId.get(id)?.title ?? id;
+    await library.remove(id);
+    setPlan((p) => p.filter((e) => e.songId !== id));
+    await refresh();
+    setEditing(null);
+    setNotice(`« ${title} » supprimé.`);
+  };
+
   const onImport = async (event: ChangeEvent<HTMLInputElement>) => {
     const files = [...(event.target.files ?? [])];
     event.target.value = "";
-    const imported: Song[] = [];
+    let ok = 0;
     const failed: string[] = [];
     for (const file of files) {
       try {
-        imported.push(parseOpenSong(await file.text()));
+        await library.upsert(parseOpenSong(await file.text()));
+        ok++;
       } catch (error) {
         failed.push(`${file.name}${error instanceof OpenSongParseError ? ` (${error.message})` : ""}`);
       }
     }
-    setImported((lib) => {
-      const merged = new Map(lib.map((s) => [s.id, s]));
-      imported.forEach((s) => merged.set(s.id, s));
-      return [...merged.values()];
-    });
+    await refresh();
     setNotice(
-      `${imported.length} chant${imported.length > 1 ? "s" : ""} importé${imported.length > 1 ? "s" : ""}` +
+      `${ok} chant${ok > 1 ? "s" : ""} importé${ok > 1 ? "s" : ""}` +
         (failed.length ? ` · ${failed.length} ignoré${failed.length > 1 ? "s" : ""} : ${failed.join(", ")}` : ""),
     );
   };
 
-  const onKey = useCallback((event: KeyboardEvent) => {
-    const typing = event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement;
-    if (event.key === "/" && !typing) {
-      event.preventDefault();
-      searchRef.current?.focus();
-      return;
-    }
-    if (typing) return;
-    if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(event.key)) {
-      event.preventDefault();
-      void bridge.send({ type: "next" });
-    } else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(event.key)) {
-      event.preventDefault();
-      void bridge.send({ type: "previous" });
-    } else if (event.key.toLowerCase() === "b") {
-      void bridge.send({ type: "black", on: !snapshot?.black });
-    }
-  }, [snapshot?.black]);
+  const theme = snapshot?.theme ?? { id: "classique" as ThemeId, scale: 1 };
+  const setTheme = (id: ThemeId, scale: number) =>
+    void bridge.send({ type: "setTheme", id, scale: Math.round(scale * 10) / 10 });
+
+  const modalOpen = editing !== null || pairingOpen;
+  const onKey = useCallback(
+    (event: KeyboardEvent) => {
+      if (modalOpen) return;
+      const typing =
+        event.target instanceof HTMLInputElement ||
+        event.target instanceof HTMLSelectElement ||
+        event.target instanceof HTMLTextAreaElement;
+      if (event.key === "/" && !typing) {
+        event.preventDefault();
+        searchRef.current?.focus();
+        return;
+      }
+      if (typing) return;
+      if (["ArrowRight", "ArrowDown", "PageDown", " "].includes(event.key)) {
+        event.preventDefault();
+        void bridge.send({ type: "next" });
+      } else if (["ArrowLeft", "ArrowUp", "PageUp"].includes(event.key)) {
+        event.preventDefault();
+        void bridge.send({ type: "previous" });
+      } else if (event.key.toLowerCase() === "b") {
+        void bridge.send({ type: "black", on: !snapshot?.black });
+      }
+    },
+    [snapshot?.black, modalOpen],
+  );
   useEffect(() => {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -148,13 +184,13 @@ export function Regie() {
           <span className="brand-mark" aria-hidden>♪</span> Jubila
         </div>
         <div className="topbar-actions">
+          <button className="btn ghost" onClick={() => setEditing({ song: null })}>＋ Nouveau chant</button>
           <label className="btn ghost">
             Importer OpenSong
             <input type="file" multiple hidden onChange={onImport} />
           </label>
-          <button className="btn" onClick={() => void bridge.openProjection()}>
-            Ouvrir la projection
-          </button>
+          <button className="btn ghost" onClick={() => setPairingOpen(true)}>Relier un téléphone</button>
+          <button className="btn" onClick={() => void bridge.openProjection()}>Ouvrir la projection</button>
         </div>
       </header>
       {notice && (
@@ -165,7 +201,7 @@ export function Regie() {
       )}
 
       <section className="panel library" aria-label="Bibliothèque">
-        <h2>Bibliothèque <span className="count">{library.length}</span></h2>
+        <h2>Bibliothèque <span className="count">{songs.length}</span></h2>
         <input
           ref={searchRef}
           className="search"
@@ -174,22 +210,29 @@ export function Regie() {
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && results[0]) addToPlan(results[0].song);
+            if (e.key === "Enter" && results[0]) addToPlan(results[0]);
           }}
         />
         <ul className="list">
-          {results.map(({ song, ...hit }) => (
-            <li key={song.id}>
-              <button className="song-row" onClick={() => addToPlan(song)} title="Ajouter au plan">
-                <span className="song-title">{song.title}</span>
-                <span className="song-meta">
-                  {"matchedLine" in hit && hit.matchedLine ? `« ${hit.matchedLine} »` : song.credits.lyricists.join(", ")}
-                </span>
-                <span className="add" aria-hidden>＋</span>
-              </button>
+          {results.map((song) => {
+            const line = query.trim() ? bestLine(song, query) : undefined;
+            return (
+              <li key={song.id} className="song-item">
+                <button className="song-row" onClick={() => addToPlan(song)} title="Ajouter au plan">
+                  <span className="song-title">{song.title}</span>
+                  <span className="song-meta">{line ? `« ${line} »` : song.credits.lyricists.join(", ")}</span>
+                  <span className="add" aria-hidden>＋</span>
+                </button>
+                <button className="icon edit" onClick={() => setEditing({ song })} aria-label={`Modifier ${song.title}`}>✎</button>
+              </li>
+            );
+          })}
+          {results.length === 0 && (
+            <li className="empty">
+              Aucun chant ne correspond.{" "}
+              <button className="link accent" onClick={() => setEditing({ song: null })}>Créer un chant</button>
             </li>
-          ))}
-          {results.length === 0 && <li className="empty">Aucun chant ne correspond.</li>}
+          )}
         </ul>
       </section>
 
@@ -217,6 +260,7 @@ export function Regie() {
                   </select>
                   <strong>{song?.title ?? "Chant introuvable"}</strong>
                   <span className="plan-tools">
+                    {song && <button className="icon" onClick={() => setEditing({ song })} aria-label="Modifier le chant">✎</button>}
                     <button className="icon" onClick={() => move(index, -1)} aria-label="Monter">↑</button>
                     <button className="icon" onClick={() => move(index, 1)} aria-label="Descendre">↓</button>
                     <button className="icon" onClick={() => setPlan((p) => p.filter((x) => x.key !== entry.key))} aria-label="Retirer">✕</button>
@@ -242,7 +286,7 @@ export function Regie() {
       <section className="panel live-panel" aria-label="Direct">
         <h2>En direct</h2>
         <div className="preview">
-          <SlideView slide={snapshot?.current ?? null} black={snapshot?.black ?? false} compact />
+          <SlideView slide={snapshot?.current ?? null} black={snapshot?.black ?? false} theme={theme} compact />
         </div>
         <div className="controls">
           <button className="btn ghost" onClick={() => void bridge.send({ type: "previous" })}>← Précédent</button>
@@ -254,12 +298,35 @@ export function Regie() {
             {snapshot?.black ? "Rallumer" : "Écran noir"}
           </button>
         </div>
+        <div className="theme-bar">
+          <select aria-label="Thème de projection" value={theme.id} onChange={(e) => setTheme(e.target.value as ThemeId, theme.scale)}>
+            {THEMES.map((t) => (
+              <option key={t.id} value={t.id}>{t.label}</option>
+            ))}
+          </select>
+          <div className="scale" role="group" aria-label="Taille du texte">
+            <button className="icon" onClick={() => setTheme(theme.id, theme.scale - 0.1)} aria-label="Texte plus petit">A−</button>
+            <span>{Math.round(theme.scale * 100)} %</span>
+            <button className="icon" onClick={() => setTheme(theme.id, theme.scale + 0.1)} aria-label="Texte plus grand">A+</button>
+          </div>
+        </div>
         <h3>À suivre</h3>
         <div className="preview small">
-          <SlideView slide={snapshot?.next ?? null} black={false} compact />
+          <SlideView slide={snapshot?.next ?? null} black={false} theme={theme} compact />
         </div>
         <p className="hint">Flèches ou espace pour avancer · B pour l'écran noir · / pour chercher</p>
       </section>
+
+      {editing && (
+        <SongEditor
+          song={editing.song}
+          existingIds={new Set(byId.keys())}
+          onSave={(s) => void saveSong(s)}
+          onDelete={(id) => void deleteSong(id)}
+          onClose={() => setEditing(null)}
+        />
+      )}
+      {pairingOpen && <PairingDialog onClose={() => setPairingOpen(false)} />}
     </div>
   );
 }
