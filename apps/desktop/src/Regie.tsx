@@ -19,13 +19,12 @@ import { PairingDialog } from "./PairingDialog";
 import { SlideView } from "./SlideView";
 import { SongEditor } from "./SongEditor";
 import { FindSongDialog } from "./FindSongDialog";
+import { EventsDialog } from "./EventsDialog";
+import { StatsDialog } from "./StatsDialog";
+import { formatDate, loadEvents, type ParishEvent, type PlanEntry, recordPlay, saveEvents } from "./events";
+import { useOnlineMode } from "./onlineMode";
 import { useSnapshot } from "./useSnapshot";
 
-interface PlanEntry {
-  key: string;
-  songId: string;
-  moment: LiturgicalMoment | "";
-}
 
 function usePersistent<T>(key: string, initial: T) {
   const [value, setValue] = useState<T>(() => {
@@ -63,6 +62,12 @@ export function Regie() {
   const [editing, setEditing] = useState<Editing>(null);
   const [pairingOpen, setPairingOpen] = useState(false);
   const [finding, setFinding] = useState<string | null>(null);
+  const [events, setEvents] = useState<ParishEvent[]>(loadEvents);
+  const [currentEventId, setCurrentEventId] = usePersistent<string | null>("jubila.currentEvent", null);
+  const [eventsOpen, setEventsOpen] = useState(false);
+  const [statsOpen, setStatsOpen] = useState(false);
+  const mode = useOnlineMode();
+  const currentEvent = events.find((e) => e.id === currentEventId) ?? null;
   const searchRef = useRef<HTMLInputElement>(null);
   const snapshot = useSnapshot();
 
@@ -97,6 +102,41 @@ export function Regie() {
     });
     if (songs.length > 0) void bridge.send({ type: "loadPlan", items });
   }, [plan, byId, songs.length]);
+
+  // Le plan d'un événement ouvert y est enregistré au fil des modifications.
+  useEffect(() => {
+    if (!currentEventId) return;
+    setEvents((all) => {
+      const target = all.find((e) => e.id === currentEventId);
+      if (!target || JSON.stringify(target.plan) === JSON.stringify(plan)) return all;
+      const next = all.map((e) => (e.id === currentEventId ? { ...e, plan, updatedAt: Date.now() } : e));
+      saveEvents(next);
+      return next;
+    });
+  }, [plan, currentEventId]);
+
+  const updateEvents = (next: ParishEvent[]) => {
+    saveEvents(next);
+    setEvents(loadEvents());
+  };
+  const openEvent = (event: ParishEvent) => {
+    setCurrentEventId(event.id);
+    setPlan(event.plan);
+    setEventsOpen(false);
+    setNotice(`Événement « ${event.name} » ouvert.`);
+  };
+
+  // Statistiques : un chant compte quand il arrive à l'écran (pas en écran noir).
+  const liveItem = snapshot?.cursor?.item ?? null;
+  const liveBlack = snapshot?.black ?? false;
+  useEffect(() => {
+    if (liveItem === null || liveBlack) return;
+    const entry = plan[liveItem];
+    const song = entry && byId.get(entry.songId);
+    if (song) recordPlay({ songId: song.id, title: song.title, ...(currentEventId && { eventId: currentEventId }) });
+    // Seul le passage à un autre chant compte, pas chaque modification du plan.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [liveItem, liveBlack]);
 
   const addToPlan = (song: Song) =>
     setPlan((p) => [...p, { key: crypto.randomUUID(), songId: song.id, moment: song.moments[0] ?? "" }]);
@@ -148,7 +188,7 @@ export function Regie() {
   const setTheme = (id: ThemeId, scale: number) =>
     void bridge.send({ type: "setTheme", id, scale: Math.round(scale * 10) / 10 });
 
-  const modalOpen = editing !== null || pairingOpen || finding !== null;
+  const modalOpen = editing !== null || pairingOpen || finding !== null || eventsOpen || statsOpen;
   const onKey = useCallback(
     (event: KeyboardEvent) => {
       if (modalOpen) return;
@@ -188,12 +228,16 @@ export function Regie() {
           <span className="brand-mark" aria-hidden>♪</span> Jubila
         </div>
         <div className="topbar-actions">
+          <button
+            className={`mode-toggle ${mode.online ? "on" : "off"}`}
+            onClick={() => mode.setForcedOffline(!mode.forced)}
+            title={mode.forced ? "Passer en ligne : recherche, import et mise à jour du catalogue" : "Passer hors ligne : bibliothèque locale seulement"}
+          >
+            <span className="dot" aria-hidden /> {mode.forced ? "Hors ligne" : mode.network ? "En ligne" : "Pas de réseau"}
+          </button>
+          <button className="btn ghost" onClick={() => setEventsOpen(true)}>Événements</button>
+          <button className="btn ghost" onClick={() => setStatsOpen(true)}>Statistiques</button>
           <button className="btn ghost" onClick={() => setFinding(query)}>Trouver un chant</button>
-          <button className="btn ghost" onClick={() => setEditing({ song: null })}>＋ Nouveau chant</button>
-          <label className="btn ghost">
-            Importer OpenSong
-            <input type="file" multiple hidden onChange={onImport} />
-          </label>
           <button className="btn ghost" onClick={() => setPairingOpen(true)}>Relier un téléphone</button>
           <button className="btn" onClick={() => void bridge.openProjection()}>Ouvrir la projection</button>
         </div>
@@ -206,7 +250,16 @@ export function Regie() {
       )}
 
       <section className="panel library" aria-label="Bibliothèque">
-        <h2>Bibliothèque <span className="count">{songs.length}</span></h2>
+        <div className="lib-head">
+          <h2>Bibliothèque <span className="count">{songs.length}</span></h2>
+          <span className="lib-actions">
+            <button className="link" onClick={() => setEditing({ song: null })}>＋ Nouveau</button>
+            <label className="link">
+              Importer OpenSong
+              <input type="file" multiple hidden onChange={onImport} />
+            </label>
+          </span>
+        </div>
         <div className={`catalog-status ${catalog.status.state}`} role="status">
           <span>{describeStatus(catalog.status)}</span>
           <button className="link" disabled={catalog.status.state === "syncing"} onClick={() => void catalog.syncNow()}>
@@ -255,7 +308,19 @@ export function Regie() {
       </section>
 
       <section className="panel plan" aria-label="Plan de célébration">
-        <h2>Plan de célébration</h2>
+        <div className="plan-title">
+          <h2>{currentEvent ? currentEvent.name : "Plan de célébration"}</h2>
+          {currentEvent ? (
+            <span className="muted">
+              {formatDate(currentEvent.date)} ·{" "}
+              <button className="link" onClick={() => setCurrentEventId(null)} title="Le plan reste affiché mais n'est plus enregistré dans l'événement">
+                fermer l'événement
+              </button>
+            </span>
+          ) : (
+            <button className="link accent" onClick={() => setEventsOpen(true)}>Enregistrer comme événement</button>
+          )}
+        </div>
         {plan.length === 0 && <p className="empty">Cherchez un chant à gauche et appuyez sur Entrée pour l'ajouter.</p>}
         <ol className="plan-list">
           {plan.map((entry, index) => {
@@ -356,6 +421,22 @@ export function Regie() {
         />
       )}
       {pairingOpen && <PairingDialog onClose={() => setPairingOpen(false)} />}
+      {eventsOpen && (
+        <EventsDialog
+          events={events}
+          currentId={currentEventId}
+          currentPlan={plan}
+          titleOf={(id) => byId.get(id)?.title ?? "Chant supprimé"}
+          onOpen={openEvent}
+          onCreate={(event) => {
+            updateEvents([event, ...events]);
+            openEvent(event);
+          }}
+          onDelete={(id) => updateEvents(events.filter((e) => e.id !== id))}
+          onClose={() => setEventsOpen(false)}
+        />
+      )}
+      {statsOpen && <StatsDialog onClose={() => setStatsOpen(false)} />}
     </div>
   );
 }

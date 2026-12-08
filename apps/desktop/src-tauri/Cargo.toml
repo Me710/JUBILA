@@ -13,6 +13,7 @@ tauri = { version = "2", features = [] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 tokio = { version = "1", features = ["sync"] }
+reqwest = { version = "0.13", default-features = false, features = ["rustls", "charset", "http2"] }
 jubila-engine = { path = "../../../crates/engine" }
 jubila-library = { path = "../../../crates/library" }
 jubila-server = { path = "../../../crates/server" }
