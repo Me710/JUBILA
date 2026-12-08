@@ -4,7 +4,7 @@
 
 > Du latin *jubilare*, chanter sa joie. Successeur moderne d'[OpenSong](https://opensong.org/), compatible avec ses fichiers.
 
-**Essayer en ligne : [jubila.org](https://jubila.org)** (régie dans le navigateur, télécommande à [jubila.org/remote/](https://jubila.org/remote/)).
+**Site : [jubila.org](https://jubila.org)** · **régie en ligne : [app.jubila.org](https://app.jubila.org)** (télécommande à [app.jubila.org/remote/](https://app.jubila.org/remote/)).
 
 ## Fonctionnalités
 

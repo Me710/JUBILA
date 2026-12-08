@@ -3,14 +3,10 @@
 	auto_https off
 }
 
-:{$PORT:8080} {
-	root * /srv
+# Routes communes à tous les domaines : sonde, catalogue, relais et API.
+(commun) {
 	encode zstd gzip
 
-	header /assets/* Cache-Control "public, max-age=31536000, immutable"
-	header /remote/assets/* Cache-Control "public, max-age=31536000, immutable"
-
-	# Les blocs handle sont exclusifs : un seul s'applique à chaque requête.
 	handle /health {
 		respond "ok" 200
 	}
@@ -18,6 +14,7 @@
 	# Catalogue en ligne : lu par l'app de bureau (origine tauri://), donc CORS
 	# ouvert en lecture, et revalidé à chaque synchronisation.
 	handle /catalog/* {
+		root * /srv
 		header {
 			Access-Control-Allow-Origin "*"
 			Access-Control-Allow-Methods "GET, HEAD, OPTIONS"
@@ -33,17 +30,42 @@
 		reverse_proxy 127.0.0.1:8787
 	}
 
-	# Import de paroles par lien : le relais télécharge la page pour la régie web.
+	# Import de paroles par lien et statistiques partagées.
 	handle /api/* {
 		reverse_proxy 127.0.0.1:8787
 	}
 
+	# Télécommande : les anciens codes QR (jubila.org/remote/) restent valides.
 	handle /remote/* {
+		root * /srv
+		header /remote/assets/* Cache-Control "public, max-age=31536000, immutable"
 		try_files {path} /remote/index.html
 		file_server
 	}
+}
+
+# Page d'accueil : jubila.org (www redirige vers le domaine nu).
+http://jubila.org:{$PORT:8080}, http://www.jubila.org:{$PORT:8080} {
+	@www host www.jubila.org
+	redir @www https://jubila.org{uri} 301
+
+	import commun
 
 	handle {
+		root * /site
+		header /img/* Cache-Control "public, max-age=86400"
+		try_files {path} /index.html
+		file_server
+	}
+}
+
+# Régie web : app.jubila.org et toute autre adresse (dont *.up.railway.app).
+:{$PORT:8080} {
+	import commun
+
+	handle {
+		root * /srv
+		header /assets/* Cache-Control "public, max-age=31536000, immutable"
 		try_files {path} /index.html
 		file_server
 	}
