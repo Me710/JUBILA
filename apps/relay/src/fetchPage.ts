@@ -12,12 +12,13 @@ import { isIP } from "node:net";
 export const PAGE_LIMIT = 3 * 1024 * 1024;
 const MAX_REDIRECTS = 5;
 
+// Pas de propriété de paramètre (`readonly status = 400`) : Node exécute ce
+// fichier en retirant seulement les types, et refuse cette syntaxe.
 export class FetchError extends Error {
-  constructor(
-    message: string,
-    readonly status = 400,
-  ) {
+  readonly status: number;
+  constructor(message: string, status = 400) {
     super(message);
+    this.status = status;
   }
 }
 
