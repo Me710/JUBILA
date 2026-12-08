@@ -11,7 +11,7 @@ import {
   type ThemeId,
 } from "@jubila/core";
 import { type ChangeEvent, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { bridge } from "./bridge";
+import { bridge, inTauri } from "./bridge";
 import { library } from "./library";
 import { describeStatus, useCatalogSync } from "./catalogSync";
 import { MOMENT_LABELS } from "./moments";
@@ -243,6 +243,17 @@ export function Regie() {
           <button className="btn ghost" onClick={() => setStatsOpen(true)}>Statistiques</button>
           <button className="btn ghost" onClick={() => setFinding(query)}>Trouver un chant</button>
           <button className="btn ghost" onClick={() => setPairingOpen(true)}>Relier un téléphone</button>
+          {!inTauri && (
+            <a
+              className="btn ghost"
+              href="https://github.com/Me710/JUBILA/releases/latest"
+              target="_blank"
+              rel="noreferrer"
+              title="Installer la régie sur Windows, macOS ou Linux : projection sur le second écran, télécommande en réseau local, fonctionnement hors ligne"
+            >
+              Télécharger l'app
+            </a>
+          )}
           <button className="btn" onClick={() => void bridge.openProjection()}>Ouvrir la projection</button>
         </div>
       </header>
