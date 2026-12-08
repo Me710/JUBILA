@@ -27,7 +27,24 @@ export type Command =
   | { type: "previous" }
   | { type: "goto"; item: number; slide: number }
   | { type: "black"; on: boolean }
-  | { type: "loadPlan"; items: PlanItem[] };
+  | { type: "loadPlan"; items: PlanItem[] }
+  | { type: "setTheme"; id: ThemeId; scale: number };
+
+/** Thèmes de projection disponibles. */
+export const THEMES = [
+  { id: "classique", label: "Classique (noir)" },
+  { id: "vitrail", label: "Vitrail" },
+  { id: "aube", label: "Aube (clair)" },
+  { id: "contraste", label: "Contraste élevé" },
+] as const;
+
+export type ThemeId = (typeof THEMES)[number]["id"];
+
+export interface Theme {
+  id: ThemeId;
+  /** Échelle du texte, de 0.5 à 2 (1 = normal). */
+  scale: number;
+}
 
 export interface ItemSummary {
   title: string;
@@ -40,6 +57,7 @@ export interface Snapshot {
   items: ItemSummary[];
   cursor: Cursor | null;
   black: boolean;
+  theme: Theme;
   current: SlideData | null;
   next: SlideData | null;
 }

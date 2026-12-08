@@ -39,7 +39,10 @@ jobs:
           components: clippy, rustfmt
       - uses: Swatinem/rust-cache@v2
       - name: Interface factice pour la compilation Tauri
-        run: mkdir -p apps/desktop/dist && echo '<!doctype html>' > apps/desktop/dist/index.html
+        run: |
+          mkdir -p apps/desktop/dist apps/remote/dist
+          echo '<!doctype html>' > apps/desktop/dist/index.html
+          echo '<!doctype html>' > apps/remote/dist/index.html
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace

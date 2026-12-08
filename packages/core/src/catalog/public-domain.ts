@@ -12,7 +12,7 @@
  */
 
 import type { Credits, LiturgicalMoment, Song } from "../model.js";
-import { parseOpenSongLyrics } from "../opensong.js";
+import { parsePlainLyrics } from "../opensong.js";
 
 interface Entry {
   id: string;
@@ -27,16 +27,6 @@ interface Entry {
   key?: string;
   order: string;
   lyrics: string;
-}
-
-/** Préfixe d'une espace chaque ligne de paroles, comme l'exige la syntaxe OpenSong. */
-function toOpenSyntax(text: string): string {
-  return text
-    .trim()
-    .split("\n")
-    .map((line) => line.trim())
-    .map((line) => (line === "" || line.startsWith("[") || line === "||" ? line : ` ${line}`))
-    .join("\n");
 }
 
 function build(entry: Entry): Song {
@@ -55,7 +45,7 @@ function build(entry: Entry): Song {
     language: entry.language,
     themes: entry.themes,
     moments: entry.moments,
-    sections: parseOpenSongLyrics(toOpenSyntax(entry.lyrics)),
+    sections: parsePlainLyrics(entry.lyrics),
     order: entry.order.split(/\s+/),
     revision: 1,
   };

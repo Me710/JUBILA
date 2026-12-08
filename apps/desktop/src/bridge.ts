@@ -8,26 +8,35 @@
  * ce qui permet d'ouvrir la projection dans un autre onglet.
  */
 
-import type { Command, Cursor, PlanItem, Snapshot } from "@jubila/core";
+import type { Command, Cursor, PlanItem, Snapshot, Theme } from "@jubila/core";
 
 type Listener = (snapshot: Snapshot) => void;
 
 export const inTauri = "__TAURI_INTERNALS__" in window;
 
+export interface Pairing {
+  url: string;
+  pin: string;
+  qrSvg: string;
+}
+
 export interface Bridge {
   send(command: Command): Promise<void>;
   subscribe(listener: Listener): () => void;
   openProjection(): Promise<void>;
+  /** Appairage des téléphones ; `null` hors de l'application de bureau ou pendant le démarrage. */
+  pairing(): Promise<Pairing | null>;
 }
 
 class FallbackEngine {
   private items: PlanItem[] = [];
   private cursor: Cursor | null = null;
   private black = false;
+  private theme: Theme = { id: "classique", scale: 1 };
   private version = 0;
 
   apply(command: Command): void {
-    const before = JSON.stringify([this.cursor, this.black]);
+    const before = JSON.stringify([this.cursor, this.black, this.theme]);
     switch (command.type) {
       case "loadPlan":
         this.items = command.items;
@@ -49,10 +58,13 @@ class FallbackEngine {
       case "black":
         this.black = command.on;
         break;
+      case "setTheme":
+        this.theme = { id: command.id, scale: Math.min(2, Math.max(0.5, command.scale)) };
+        break;
       case "hello":
         return;
     }
-    if (before !== JSON.stringify([this.cursor, this.black])) this.version++;
+    if (before !== JSON.stringify([this.cursor, this.black, this.theme])) this.version++;
   }
 
   private firstFrom(item: number): Cursor | null {
@@ -91,6 +103,7 @@ class FallbackEngine {
       items: this.items.map((i) => ({ title: i.title, labels: i.slides.map((s) => s.label) })),
       cursor: this.cursor,
       black: this.black,
+      theme: this.theme,
       current: at(this.cursor),
       next: same ? null : at(next),
     };
@@ -121,6 +134,10 @@ function tauriBridge(): Bridge {
     async openProjection() {
       const { invoke } = await import("@tauri-apps/api/core");
       await invoke("open_projection");
+    },
+    async pairing() {
+      const { invoke } = await import("@tauri-apps/api/core");
+      return invoke<Pairing | null>("pairing_info");
     },
   };
 }
@@ -155,6 +172,9 @@ function browserBridge(): Bridge {
     },
     async openProjection() {
       window.open(`${window.location.pathname}#/projection`, "jubila-projection", "popup,width=1280,height=720");
+    },
+    async pairing() {
+      return null;
     },
   };
 }

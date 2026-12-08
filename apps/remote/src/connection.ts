@@ -7,16 +7,31 @@
 
 import type { Command, ServerEvent, Snapshot } from "@jubila/core";
 
-export type Status = "connecting" | "online" | "offline";
+export type Status = "connecting" | "online" | "offline" | "needPin" | "badPin";
 
 export interface Connection {
   send(command: Command): void;
   close(): void;
 }
 
-export function connect(onSnapshot: (s: Snapshot) => void, onStatus: (s: Status) => void): Connection {
-  const params = new URLSearchParams(window.location.search);
-  const pin = params.get("pin") ?? "";
+const PIN_KEY = "jubila.pin";
+
+/** PIN fourni par le QR code (`?pin=`), sinon celui saisi précédemment. */
+export function initialPin(): string {
+  const fromUrl = new URLSearchParams(window.location.search).get("pin");
+  if (fromUrl) sessionStorage.setItem(PIN_KEY, fromUrl);
+  return fromUrl ?? sessionStorage.getItem(PIN_KEY) ?? "";
+}
+
+export function rememberPin(pin: string) {
+  sessionStorage.setItem(PIN_KEY, pin);
+}
+
+export function connect(pin: string, onSnapshot: (s: Snapshot) => void, onStatus: (s: Status) => void): Connection {
+  if (!pin) {
+    onStatus("needPin");
+    return { send() {}, close() {} };
+  }
   const url = `${window.location.protocol === "https:" ? "wss" : "ws"}://${window.location.host}/ws`;
   let socket: WebSocket | null = null;
   let retry = 0;
@@ -34,10 +49,15 @@ export function connect(onSnapshot: (s: Snapshot) => void, onStatus: (s: Status)
     socket.onmessage = (event) => {
       const message = JSON.parse(String(event.data)) as ServerEvent;
       if (message.type === "state") onSnapshot(message.snapshot);
+      // Mauvais PIN : inutile de réessayer, on redemande le code.
+      if (message.type === "error" && message.message.includes("PIN")) {
+        closed = true;
+        onStatus("badPin");
+      }
     };
     socket.onclose = () => {
-      onStatus("offline");
       if (closed) return;
+      onStatus("offline");
       // Reconnexion progressive : le Wi-Fi d'église est capricieux.
       timer = setTimeout(open, Math.min(5000, 500 * 2 ** retry++));
     };

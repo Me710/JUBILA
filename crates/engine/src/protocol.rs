@@ -41,6 +41,27 @@ pub enum Command {
     LoadPlan {
         items: Vec<PlanItem>,
     },
+    /// Change le thème de projection ; `scale` agrandit ou réduit le texte (1.0 = normal).
+    SetTheme {
+        id: String,
+        scale: f64,
+    },
+}
+
+/// Apparence de l'écran de projection.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct Theme {
+    pub id: String,
+    pub scale: f64,
+}
+
+impl Default for Theme {
+    fn default() -> Self {
+        Self {
+            id: "classique".into(),
+            scale: 1.0,
+        }
+    }
 }
 
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
@@ -55,10 +76,13 @@ pub struct Snapshot {
     pub items: Vec<ItemSummary>,
     pub cursor: Option<Cursor>,
     pub black: bool,
+    pub theme: Theme,
     pub current: Option<SlideData>,
     pub next: Option<SlideData>,
 }
 
+// Les événements sont sérialisés aussitôt créés : la taille de la variante importe peu.
+#[allow(clippy::large_enum_variant)]
 #[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "camelCase")]
 pub enum ServerEvent {
