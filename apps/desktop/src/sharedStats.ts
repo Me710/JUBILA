@@ -9,7 +9,7 @@ import { inTauri } from "./bridge";
 import { loadPlays, parishName } from "./events";
 import { forcedOffline } from "./onlineMode";
 
-const HOSTED_API = "https://web-production-db1208b5.up.railway.app/api";
+const HOSTED_API = "https://jubila.org/api";
 export const API: string = import.meta.env.VITE_JUBILA_API_URL ?? (inTauri ? HOSTED_API : `${import.meta.env.BASE_URL}api`);
 
 const SHARE = "jubila.shareStats";

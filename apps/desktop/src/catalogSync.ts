@@ -10,7 +10,7 @@ import { inTauri } from "./bridge";
 import { library } from "./library";
 import { forcedOffline } from "./onlineMode";
 
-const HOSTED = "https://web-production-db1208b5.up.railway.app/catalog/catalog.json";
+const HOSTED = "https://jubila.org/catalog/catalog.json";
 export const CATALOG_URL: string =
   import.meta.env.VITE_JUBILA_CATALOG_URL ?? (inTauri ? HOSTED : `${import.meta.env.BASE_URL}catalog/catalog.json`);
 export const SYNC_EVERY_MS = 6 * 60 * 60 * 1000;
