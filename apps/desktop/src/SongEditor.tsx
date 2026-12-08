@@ -18,6 +18,8 @@ interface Props {
   onSave(song: Song): void;
   onDelete?(id: string): void;
   onClose(): void;
+  /** Le chant fourni est un brouillon (import, recherche) : il sera créé, pas modifié. */
+  isNew?: boolean;
 }
 
 const list = (value: string) =>
@@ -31,7 +33,8 @@ const LYRICS_HELP = "[C] refrain · [V1] couplet 1 · [B] pont · || nouvelle di
 const EMPTY_LYRICS = "[C]\n\n[V1]\n";
 
 /** Éditeur de chant : métadonnées, crédits, paroles en texte libre et aperçu en direct. */
-export function SongEditor({ song, existingIds, onSave, onDelete, onClose }: Props) {
+export function SongEditor({ song, existingIds, onSave, onDelete, onClose, isNew = false }: Props) {
+  const existing = song !== null && !isNew;
   const [title, setTitle] = useState(song?.title ?? "");
   const [aka, setAka] = useState(song?.aka.join(", ") ?? "");
   const [lyricists, setLyricists] = useState(song?.credits.lyricists.join(", ") ?? "");
@@ -68,8 +71,8 @@ export function SongEditor({ song, existingIds, onSave, onDelete, onClose }: Pro
       if (value.trim()) credits[field] = value.trim();
       else delete credits[field];
     }
-    let id = song?.id ?? slugify(title || "chant");
-    if (!song) for (let n = 2; existingIds.has(id); n++) id = `${slugify(title || "chant")}-${n}`;
+    let id = existing ? song.id : slugify(title || "chant");
+    if (!existing) for (let n = 2; existingIds.has(id); n++) id = `${slugify(title || "chant")}-${n}`;
     return {
       id,
       title: title.trim(),
@@ -83,7 +86,7 @@ export function SongEditor({ song, existingIds, onSave, onDelete, onClose }: Pro
       order: orderIds.filter((id) => !unknown.includes(id)),
       revision: (song?.revision ?? 0) + 1,
     };
-  }, [song, existingIds, title, aka, lyricists, composers, publisher, copyright, secli, key, moments, sections, orderIds.join(" "), unknown.join(" ")]);
+  }, [song, existing, existingIds, title, aka, lyricists, composers, publisher, copyright, secli, key, moments, sections, orderIds.join(" "), unknown.join(" ")]);
 
   const slides = useMemo(() => buildSlides(draft), [draft]);
   const preview = slides[Math.min(previewIndex, slides.length - 1)] ?? null;
@@ -93,7 +96,7 @@ export function SongEditor({ song, existingIds, onSave, onDelete, onClose }: Pro
     setMoments((ms) => (ms.includes(m) ? ms.filter((x) => x !== m) : [...ms, m]));
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal aria-label={song ? "Modifier le chant" : "Nouveau chant"} onKeyDown={(e) => e.key === "Escape" && onClose()}>
+    <div className="modal-backdrop" role="dialog" aria-modal aria-label={existing ? "Modifier le chant" : "Nouveau chant"} onKeyDown={(e) => e.key === "Escape" && onClose()}>
       <form
         className="modal editor"
         onSubmit={(e) => {
@@ -102,7 +105,7 @@ export function SongEditor({ song, existingIds, onSave, onDelete, onClose }: Pro
         }}
       >
         <header className="modal-head">
-          <h2>{song ? "Modifier le chant" : "Nouveau chant"}</h2>
+          <h2>{existing ? "Modifier le chant" : "Nouveau chant"}</h2>
           <button type="button" className="icon" onClick={onClose} aria-label="Fermer">✕</button>
         </header>
 
@@ -184,7 +187,7 @@ export function SongEditor({ song, existingIds, onSave, onDelete, onClose }: Pro
         </div>
 
         <footer className="modal-foot">
-          {song && onDelete && (
+          {existing && onDelete && (
             <button
               type="button"
               className={confirmDelete ? "btn danger" : "btn ghost danger-text"}

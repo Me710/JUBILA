@@ -9,6 +9,7 @@
  */
 
 import type { Command, Cursor, PlanItem, Snapshot, Theme } from "@jubila/core";
+import { type RelayPairing, RelayHost } from "./relayHost";
 
 type Listener = (snapshot: Snapshot) => void;
 
@@ -18,6 +19,8 @@ export interface Pairing {
   url: string;
   pin: string;
   qrSvg: string;
+  /** Téléphones reliés (mode Internet seulement). */
+  remotes?: number;
 }
 
 export interface Bridge {
@@ -26,6 +29,8 @@ export interface Bridge {
   openProjection(): Promise<void>;
   /** Appairage des téléphones ; `null` hors de l'application de bureau ou pendant le démarrage. */
   pairing(): Promise<Pairing | null>;
+  /** Télécommande par Internet (régie web) ; absent dans l'app de bureau. */
+  watchRelay?(listener: (p: RelayPairing | null, error?: string) => void): () => void;
 }
 
 class FallbackEngine {
@@ -158,13 +163,17 @@ function browserBridge(): Bridge {
     if (event.data.kind === "hello" && isOwner && last) channel.postMessage({ kind: "snapshot", snapshot: last });
   };
   if (!isOwner) channel.postMessage({ kind: "hello" });
+  const send = async (command: Command) => {
+    engine.apply(command);
+    const snapshot = engine.snapshot();
+    channel.postMessage({ kind: "snapshot", snapshot });
+    publish(snapshot);
+    relay?.publish(snapshot);
+  };
+  // Les téléphones passent par le relais ; leurs commandes vont au même moteur.
+  const relay = isOwner ? new RelayHost((command) => void send(command)) : null;
   return {
-    async send(command) {
-      engine.apply(command);
-      const snapshot = engine.snapshot();
-      channel.postMessage({ kind: "snapshot", snapshot });
-      publish(snapshot);
-    },
+    send,
     subscribe(listener) {
       listeners.add(listener);
       if (last) listener(last);
@@ -176,6 +185,11 @@ function browserBridge(): Bridge {
     async pairing() {
       return null;
     },
+    ...(relay && { watchRelay: (listener: (p: RelayPairing | null, error?: string) => void) => {
+        if (last) relay.publish(last);
+        return relay.watch(listener);
+      },
+    }),
   };
 }
 

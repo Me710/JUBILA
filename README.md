@@ -7,12 +7,14 @@
 ## Fonctionnalités
 
 - **Bibliothèque persistante** (SQLite) avec **recherche plein texte FTS5** tolérante : accents, casse, fautes de frappe, bribes de paroles.
-- **Catalogue libre intégré** : 17 chants et prières du domaine public (cantiques de Noël et d'Avent, ordinaire de la messe en latin, hymnes et antiennes mariales).
+- **Catalogue libre** : 47 chants et prières du domaine public, mis à jour en ligne toutes les 6 h ; contributions bienvenues ([CONTRIBUER.md](CONTRIBUER.md)).
+- **Trouver un chant** absent de la bibliothèque : recherche dans [LRCLIB](https://lrclib.net) ou paroles collées depuis n'importe quel site, découpées automatiquement en couplets et refrain. Ces chants restent dans la bibliothèque locale, avec leur source.
 - **Import OpenSong** (fichiers chant XML) : sections, ordre de présentation, couplets numérotés, `||` et `|`, commentaires.
 - **Éditeur de chant** : crédits (auteurs, éditeur, cote SECLI), moments liturgiques, paroles en texte libre et aperçu en direct.
 - **Plan de célébration** par moments liturgiques, avec aperçu en direct et diapositive suivante.
 - **Projection** plein écran sur le second écran, crédits en pied de diapositive, **4 thèmes** (Classique, Vitrail, Aube, Contraste élevé) et taille du texte réglable.
-- **Télécommande sur téléphone** : la régie embarque un serveur local ; le choriste scanne un **QR code** (ou saisit un **code PIN**) et fait défiler les paroles. Plusieurs téléphones restent synchronisés.
+- **Télécommande sur téléphone** : la régie embarque un serveur local ; le choriste scanne un **QR code** (ou saisit un **code PIN**) et fait défiler les paroles. Plusieurs téléphones restent synchronisés. Depuis la **régie web**, la télécommande passe par Internet grâce à un relais (`apps/relay`).
+- **Installateurs** Windows, macOS et Linux construits par GitHub Actions (workflow « Installateurs »).
 
 ## Architecture
 
@@ -20,6 +22,7 @@
 apps/desktop          Régie : React + TypeScript, empaquetée par Tauri 2
 apps/desktop/src-tauri  Coque Tauri : fenêtres, commandes, diffusion de l'état
 apps/remote           Télécommande téléphone (PWA)
+apps/relay            Relais WebSocket de la télécommande par Internet (Node)
 crates/engine         Moteur de présentation (Rust) + protocole temps réel
 crates/library        Bibliothèque SQLite + recherche FTS5
 crates/server         Serveur local Axum : WebSocket, PIN, QR code

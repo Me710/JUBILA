@@ -1,0 +1,62 @@
+# Installateurs de la régie : Windows (.msi/.exe), macOS (.dmg, Apple Silicon et Intel),
+# Linux (.deb/.AppImage). Lancement manuel (onglet Actions) ou en poussant une
+# étiquette « v0.2.0 ». Le résultat est une version brouillon dans « Releases »,
+# à relire puis publier à la main.
+name: Installateurs
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: windows-latest
+            args: ""
+          - platform: macos-latest
+            args: "--target aarch64-apple-darwin"
+          - platform: macos-latest
+            args: "--target x86_64-apple-darwin"
+          - platform: ubuntu-22.04
+            args: ""
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Dépendances système Tauri (Linux)
+        if: startsWith(matrix.platform, 'ubuntu')
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf xdg-utils
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ startsWith(matrix.platform, 'macos') && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: Swatinem/rust-cache@v2
+      - run: pnpm install --frozen-lockfile
+      - uses: tauri-apps/tauri-action@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          projectPath: apps/desktop
+          tauriScript: pnpm tauri
+          tagName: v__VERSION__
+          releaseName: "Jubila v__VERSION__"
+          releaseBody: |
+            Installateurs de la régie Jubila (non signés : Windows et macOS afficheront un avertissement au premier lancement).
+            - Windows : fichier .msi ou -setup.exe
+            - macOS : .dmg (aarch64 = Apple Silicon, x64 = Intel)
+            - Linux : .deb ou .AppImage
+          releaseDraft: true
+          prerelease: true
+          args: ${{ matrix.args }}
