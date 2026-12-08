@@ -8,3 +8,4 @@ export { PUBLIC_DOMAIN_CATALOG } from "./catalog/public-domain.js";
 export { CATALOG_VERSION } from "./catalog/public-domain.js";
 export * from "./catalog/chant.js";
 export * from "./catalog/sync.js";
+export * from "./lookup.js";

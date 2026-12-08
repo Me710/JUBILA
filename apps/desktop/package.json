@@ -15,7 +15,8 @@
     "@jubila/core": "workspace:*",
     "@tauri-apps/api": "^2.13.0",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "uqr": "^0.1.3"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.13.0",

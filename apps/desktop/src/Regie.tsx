@@ -18,6 +18,7 @@ import { MOMENT_LABELS } from "./moments";
 import { PairingDialog } from "./PairingDialog";
 import { SlideView } from "./SlideView";
 import { SongEditor } from "./SongEditor";
+import { FindSongDialog } from "./FindSongDialog";
 import { useSnapshot } from "./useSnapshot";
 
 interface PlanEntry {
@@ -51,7 +52,7 @@ function bestLine(song: Song, query: string): string | undefined {
   return best && best.score > titleScore ? best.line : undefined;
 }
 
-type Editing = { song: Song | null } | null;
+type Editing = { song: Song | null; isNew?: boolean } | null;
 
 export function Regie() {
   const [songs, setSongs] = useState<Song[]>([]);
@@ -61,6 +62,7 @@ export function Regie() {
   const [notice, setNotice] = useState<string | null>(null);
   const [editing, setEditing] = useState<Editing>(null);
   const [pairingOpen, setPairingOpen] = useState(false);
+  const [finding, setFinding] = useState<string | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
   const snapshot = useSnapshot();
 
@@ -146,7 +148,7 @@ export function Regie() {
   const setTheme = (id: ThemeId, scale: number) =>
     void bridge.send({ type: "setTheme", id, scale: Math.round(scale * 10) / 10 });
 
-  const modalOpen = editing !== null || pairingOpen;
+  const modalOpen = editing !== null || pairingOpen || finding !== null;
   const onKey = useCallback(
     (event: KeyboardEvent) => {
       if (modalOpen) return;
@@ -186,6 +188,7 @@ export function Regie() {
           <span className="brand-mark" aria-hidden>♪</span> Jubila
         </div>
         <div className="topbar-actions">
+          <button className="btn ghost" onClick={() => setFinding(query)}>Trouver un chant</button>
           <button className="btn ghost" onClick={() => setEditing({ song: null })}>＋ Nouveau chant</button>
           <label className="btn ghost">
             Importer OpenSong
@@ -238,7 +241,14 @@ export function Regie() {
           {results.length === 0 && (
             <li className="empty">
               Aucun chant ne correspond.{" "}
-              <button className="link accent" onClick={() => setEditing({ song: null })}>Créer un chant</button>
+              <button className="link accent" onClick={() => setFinding(query)}>Chercher « {query} » en ligne</button>
+              {" ou "}
+              <button className="link accent" onClick={() => setEditing({ song: null })}>créer un chant</button>
+            </li>
+          )}
+          {query.trim() && results.length > 0 && (
+            <li className="more">
+              <button className="link" onClick={() => setFinding(query)}>Pas le bon ? Chercher « {query} » en ligne</button>
             </li>
           )}
         </ul>
@@ -332,6 +342,17 @@ export function Regie() {
           onSave={(s) => void saveSong(s)}
           onDelete={(id) => void deleteSong(id)}
           onClose={() => setEditing(null)}
+          isNew={editing.isNew ?? false}
+        />
+      )}
+      {finding !== null && (
+        <FindSongDialog
+          initialQuery={finding}
+          onClose={() => setFinding(null)}
+          onPick={(song) => {
+            setFinding(null);
+            setEditing({ song, isNew: true });
+          }}
         />
       )}
       {pairingOpen && <PairingDialog onClose={() => setPairingOpen(false)} />}
