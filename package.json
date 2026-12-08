@@ -10,7 +10,8 @@
     "dev:remote": "pnpm --filter @jubila/remote dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
-    "typecheck": "pnpm -r typecheck"
+    "typecheck": "pnpm -r typecheck",
+    "captures": "node scripts/captures.mjs"
   },
   "devDependencies": {
     "typescript": "^7.0.2"

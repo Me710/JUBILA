@@ -54,7 +54,8 @@ http://jubila.org:{$PORT:8080}, http://www.jubila.org:{$PORT:8080} {
 	handle {
 		root * /site
 		header /img/* Cache-Control "public, max-age=86400"
-		try_files {path} /index.html
+		header /demos.json Cache-Control "no-cache"
+		try_files {path} {path}/index.html /index.html
 		file_server
 	}
 }

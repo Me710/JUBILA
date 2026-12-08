@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Guide de Jubila · Comment ça marche</title>
+  <meta name="description" content="Le guide illustré de Jubila : préparer la messe, projeter, relier un téléphone, dépanner en direct, événements, statistiques et mode hors ligne." />
+  <meta name="theme-color" content="#0d0c1d" />
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+  <link rel="preload" href="/fonts/fraunces.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <div class="aurora" aria-hidden="true"></div>
+  <header class="nav">
+    <a class="brand" href="/" aria-label="Jubila, accueil"><img src="/logo.svg" width="34" height="34" alt="" />Jubila</a>
+    <nav aria-label="Sections">
+      <a href="/#demos">Démos</a>
+      <a href="/guide/">Guide</a>
+      <a href="https://github.com/Me710/JUBILA">Code source</a>
+    </nav>
+    <a class="btn small" href="https://app.jubila.org/">Ouvrir la régie</a>
+  </header>
+
+  <div class="guide-layout">
+    <aside class="guide-toc" data-guide-toc>
+      <p class="eyebrow">Sommaire</p>
+      <a href="#demarrer">Démarrer</a>
+    </aside>
+    <main data-guide>
+      <section class="guide-intro">
+        <p class="eyebrow">Guide</p>
+        <h1>Comment ça marche, <em>en images.</em></h1>
+        <p>Chaque étape est illustrée par une capture de l'application réelle. Le guide est mis à jour à chaque nouvelle version.</p>
+        <p class="guide-meta">Captures du <span data-generated>—</span>.</p>
+      </section>
+
+      <section id="demarrer" class="guide-section">
+        <h2>Démarrer</h2>
+        <p class="guide-lede">Deux façons d'utiliser Jubila, avec la même bibliothèque et la même télécommande.</p>
+        <div class="keys">
+          <div><strong>Dans le navigateur</strong><br />Ouvrez <a href="https://app.jubila.org/">app.jubila.org</a>. Rien à installer ; la télécommande passe par Internet.</div>
+          <div><strong>Sur l'ordinateur de la paroisse</strong><br /><a href="https://github.com/Me710/JUBILA/releases/latest">Téléchargez l'app</a> (Windows, macOS, Linux). Elle fonctionne sans Internet et projette sur le second écran.</div>
+          <div><strong>Vos chants OpenSong</strong><br />« Importer OpenSong », dans la bibliothèque, reprend vos fichiers sans perte.</div>
+        </div>
+        <h3 style="margin-top:28px">Raccourcis clavier</h3>
+        <div class="keys">
+          <div><kbd>→</kbd><kbd>Espace</kbd> diapositive suivante</div>
+          <div><kbd>←</kbd> diapositive précédente</div>
+          <div><kbd>B</kbd> écran noir</div>
+          <div><kbd>/</kbd> rechercher un chant</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer>
+    <div class="foot-brand"><img src="/logo.svg" width="24" height="24" alt="" /> Jubila · du latin <em>jubilare</em>, chanter sa joie</div>
+    <div class="foot-links"><a href="/">Accueil</a><a href="https://github.com/Me710/JUBILA">Code source</a><a href="https://github.com/Me710/JUBILA/blob/main/LICENSE">Licence GPL-3.0</a></div>
+  </footer>
+  <script src="/demos.js" defer></script>
+</body>
+</html>
